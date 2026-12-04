@@ -74,6 +74,6 @@ DADOS → INTELIGÊNCIA → ESTRATÉGIA → EXECUÇÃO → RESULTADOS
 
 Conecte-se comigo
 
-LinkedIn
+LinkedIn: https://www.linkedin.com/in/rangelvirginia
 
 São Paulo | Brasil

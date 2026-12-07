@@ -64,16 +64,16 @@ details li{margin-bottom:6px;color:var(--mut)}
 </div></header>
 <section class="band"><div class="wrap">
 <h2>Organograma por regional e canal</h2>
-<p class="lead">Volume em toneladas e margem de contribuição estimada, janeiro a novembro de 2026. Clique em qualquer canal para ver os clientes dele na tabela abaixo.</p>
+<p class="lead">Volume em toneladas, margem de contribuição estimada em % e em R$ por kg, janeiro a novembro de 2026. Clique em qualquer canal para ver os clientes dele na tabela abaixo.</p>
 <div class="root">Diretoria Comercial Varejo</div>
 <div class="regs" id="regs"></div>
-<div class="leg"><span>Barra: volume do canal, na mesma escala em todas as regionais</span><span><b class="lo">Vermelho</b> margem abaixo de 12%</span><span><b class="mi">Âmbar</b> de 12% a 18%</span><span><b class="hi">Verde</b> acima de 18%</span><span>Caixa tracejada: subcanais fora dos 5 canais</span></div>
+<div class="leg"><span>Barra: volume do canal, na mesma escala em todas as regionais</span><span><b class="lo">Vermelho</b> margem abaixo de 12%</span><span><b class="mi">Âmbar</b> de 12% a 18%</span><span><b class="hi">Verde</b> acima de 18%</span><span>A cor do R$/kg segue a do %</span><span>Caixa tracejada: subcanais fora dos 5 canais</span></div>
 </div></section>
 <section class="band alt" id="clientes"><div class="wrap">
 <h2>Clientes por regional e canal</h2>
 <div class="ctl"><label for="fr" class="sr">Regional</label><select id="fr"></select><label for="fc">Canal</label><select id="fc"></select><input id="fq" type="search" placeholder="Buscar cliente" aria-label="Buscar cliente"></div>
 <div class="sum" id="sum"></div>
-<div class="tb"><table class="stack"><thead><tr><th>Cliente</th><th>Regional</th><th>Canal</th><th class="r">Volume (t)</th><th class="r">Faturamento</th><th class="r">MC estimada</th><th class="r">% MC</th><th class="r">Pontos de entrega</th><th>UFs</th></tr></thead><tbody id="tb"></tbody></table></div>
+<div class="tb"><table class="stack"><thead><tr><th>Cliente</th><th>Regional</th><th>Canal</th><th class="r">Volume (t)</th><th class="r">Faturamento</th><th class="r">MC estimada</th><th class="r">% MC</th><th class="r">MC R$/kg</th><th class="r">Pontos de entrega</th><th>UFs</th></tr></thead><tbody id="tb"></tbody></table></div>
 </div></section>
 <section class="band"><div class="wrap">
 <h2>Pontos de atenção antes de fechar o desenho</h2>
@@ -97,18 +97,18 @@ const D={"s":[["Regional Centro Oeste + MG","Cash & Carry Nacional",440.2,145841
 const R=[['Regional Rio de Janeiro','Rio de Janeiro','RJ e ES'],['Regional Sul','Sul','PR, SC e RS'],['Regional SPC','SPC','Capital e Grande SP'],['Regional SPI','SPI','Interior e litoral de SP'],['Regional Centro Oeste + MG','Centro Oeste + MG','GO, MT, MS, DF e MG'],['Regional NONE','NONE','Norte e Nordeste']];
 const C=['RKA','Distribuidores','Cash & Carry Nacional','Cash & Carry Regional','Key Accounts Nacionais','Fora dos 5 canais'];
 const nf=(x,d=0)=>x.toLocaleString('pt-BR',{minimumFractionDigits:d,maximumFractionDigits:d});
-const pc=x=>nf(x*100,1)+'%',cls=x=>x<.12?'lo':x<.18?'mi':'hi',mi=x=>'R$ '+nf(x/1e6,1)+' mi',mil=x=>'R$ '+nf(x/1e3,0)+' mil';
+const kg=(mc,t)=>'R$ '+nf(t?mc/(t*1000):0,2)+'/kg';const pc=x=>nf(x*100,1)+'%',cls=x=>x<.12?'lo':x<.18?'mi':'hi',mi=x=>'R$ '+nf(x/1e6,1)+' mi',mil=x=>'R$ '+nf(x/1e3,0)+' mil';
 const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'})[c]);
 const S={};D.s.forEach(([r,c,t,rs,mc,pdv,cli])=>{S[r+'|'+c]={t,rs,mc,pdv,cli}});
 const tot=D.s.reduce((a,x)=>({t:a.t+x[2],rs:a.rs+x[3],mc:a.mc+x[4]}),{t:0,rs:0,mc:0});
 const max=Math.max(...D.s.map(x=>x[2]));
 document.getElementById('intro').textContent='A SPC responde por '+pc(D.s.filter(x=>x[0]=='Regional SPC').reduce((a,x)=>a+x[2],0)/tot.t)+' do volume com margem estimada de 11,0%, puxada por Key Accounts Nacionais e Cash & Carry Nacional que recebem em centros de distribuição na Grande São Paulo. As demais regionais ficam entre 16,8% e 21,6%.';
-document.getElementById('kpis').innerHTML=[[nf(tot.t)+' t','Volume, jan a nov/2026'],[mi(tot.rs),'Faturamento'],[mi(tot.mc),'Margem de contribuição estimada'],[pc(tot.mc/tot.rs),'% de margem média']].map(([b,s])=>'<div class="kpi"><b>'+b+'</b><span>'+s+'</span></div>').join('');
+document.getElementById('kpis').innerHTML=[[nf(tot.t)+' t','Volume, jan a nov/2026'],[mi(tot.rs),'Faturamento'],[mi(tot.mc),'Margem de contribuição estimada'],[pc(tot.mc/tot.rs)+' | '+kg(tot.mc,tot.t),'Margem média em % e em R$/kg']].map(([b,s])=>'<div class="kpi"><b>'+b+'</b><span>'+s+'</span></div>').join('');
 document.getElementById('regs').innerHTML=R.map(([k,n,u])=>{
  const rows=C.map(c=>S[k+'|'+c]).filter(Boolean),t=rows.reduce((a,x)=>a+x.t,0),rs=rows.reduce((a,x)=>a+x.rs,0),mc=rows.reduce((a,x)=>a+x.mc,0);
- return '<div class="reg"><div class="rh"><h3>'+n+'</h3><small>'+u+'</small><div class="n"><b>'+nf(t)+' t</b><span>'+pc(t/tot.t)+' do total</span></div><div class="n"><span>'+mi(rs)+'</span><span>MC '+pc(mc/rs)+'</span></div></div><ul class="chs">'+
+ return '<div class="reg"><div class="rh"><h3>'+n+'</h3><small>'+u+'</small><div class="n"><b>'+nf(t)+' t</b><span>'+pc(t/tot.t)+' do total</span></div><div class="n"><span>'+mi(rs)+'</span><span>MC '+pc(mc/rs)+'</span></div><div class="n"><span>MC por kg</span><b>'+kg(mc,t)+'</b></div></div><ul class="chs">'+
  C.map(c=>{const x=S[k+'|'+c];if(!x)return '<li class="ch'+(c==C[5]?' out':'')+'"><button data-r="'+k+'" data-c="'+c+'"><div class="cn">'+c+'</div><div class="cv"><span>sem volume</span></div></button></li>';const m=x.mc/x.rs;
- return '<li class="ch'+(c==C[5]?' out':'')+'"><button aria-pressed="false" data-r="'+k+'" data-c="'+c+'" title="'+x.cli+' clientes, '+x.pdv+' pontos de entrega, '+mi(x.rs)+'"><div class="cn">'+c+'</div><div class="cv"><span>'+nf(x.t)+' t</span><span class="mc '+cls(m)+'">'+pc(m)+'</span></div><div class="bar"><i style="width:'+Math.max(2,x.t/max*100)+'%"></i></div><div class="cv"><span>'+x.cli+(x.cli==1?' cliente':' clientes')+'</span><span>'+mi(x.rs)+'</span></div></button></li>'}).join('')+'</ul></div>'}).join('');
+ return '<li class="ch'+(c==C[5]?' out':'')+'"><button aria-pressed="false" data-r="'+k+'" data-c="'+c+'" title="'+x.cli+' clientes, '+x.pdv+' pontos de entrega, '+mi(x.rs)+'"><div class="cn">'+c+'</div><div class="cv"><span>'+nf(x.t)+' t</span><span class="mc '+cls(m)+'">'+pc(m)+'</span></div><div class="cv"><span>MC por kg</span><span class="mc '+cls(m)+'">'+kg(x.mc,x.t)+'</span></div><div class="bar"><i style="width:'+Math.max(2,x.t/max*100)+'%"></i></div><div class="cv"><span>'+x.cli+(x.cli==1?' cliente':' clientes')+'</span><span>'+mi(x.rs)+'</span></div></button></li>'}).join('')+'</ul></div>'}).join('');
 const fr=document.getElementById('fr'),fc=document.getElementById('fc'),fq=document.getElementById('fq');
 fr.innerHTML='<option value="">Todas as regionais</option>'+R.map(r=>'<option value="'+r[0]+'">'+r[1]+'</option>').join('');
 fc.innerHTML='<option value="">Todos os canais</option>'+C.map(c=>'<option>'+esc(c)+'</option>').join('');
@@ -117,8 +117,8 @@ function draw(){const r=fr.value,c=fc.value,q=fq.value.trim().toUpperCase();
  const L=D.c.filter(x=>(!r||x[0]==r)&&(!c||x[1]==c)&&(!q||String(x[2]).toUpperCase().includes(q)));
  const t=L.reduce((a,x)=>a+x[3],0),rs=L.reduce((a,x)=>a+x[4],0),mc=L.reduce((a,x)=>a+x[5],0);
  if(r||c){L.sort((a,b)=>b[3]-a[3])}else{L.sort((a,b)=>b[3]-a[3])}
- document.getElementById('sum').textContent=L.length?nf(L.length)+' linhas de cliente, '+nf(t)+' t, '+mi(rs)+', margem estimada '+pc(rs?mc/rs:0):'Nenhum cliente com esse filtro.';
- document.getElementById('tb').innerHTML=L.slice(0,400).map(x=>{const m=x[4]?x[5]/x[4]:0;return '<tr><td>'+esc(x[2])+'</td><td>'+esc(RN[x[0]])+'</td><td>'+esc(x[1])+'</td><td class="r">'+nf(x[3],1)+'</td><td class="r">'+mil(x[4])+'</td><td class="r">'+mil(x[5])+'</td><td class="r mc '+cls(m)+'">'+pc(m)+'</td><td class="r">'+nf(x[6])+'</td><td>'+esc(x[7])+'</td></tr>'}).join('');
+ document.getElementById('sum').textContent=L.length?nf(L.length)+' linhas de cliente, '+nf(t)+' t, '+mi(rs)+', margem estimada '+pc(rs?mc/rs:0)+' ou '+kg(mc,t):'Nenhum cliente com esse filtro.';
+ document.getElementById('tb').innerHTML=L.slice(0,400).map(x=>{const m=x[4]?x[5]/x[4]:0;return '<tr><td>'+esc(x[2])+'</td><td>'+esc(RN[x[0]])+'</td><td>'+esc(x[1])+'</td><td class="r">'+nf(x[3],1)+'</td><td class="r">'+mil(x[4])+'</td><td class="r">'+mil(x[5])+'</td><td class="r mc '+cls(m)+'">'+pc(m)+'</td><td class="r">'+nf(x[3]?x[5]/(x[3]*1000):0,2)+'</td><td class="r">'+nf(x[6])+'</td><td>'+esc(x[7])+'</td></tr>'}).join('');
  document.querySelectorAll('.ch button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.r==r&&b.dataset.c==c?'true':'false'))}
 [fr,fc].forEach(e=>e.addEventListener('change',draw));fq.addEventListener('input',draw);
 document.getElementById('regs').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;fr.value=b.dataset.r;fc.value=b.dataset.c;fq.value='';draw();document.getElementById('clientes').scrollIntoView({behavior:matchMedia('(prefers-reduced-motion: reduce)').matches?'auto':'smooth'})});

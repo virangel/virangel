@@ -372,12 +372,17 @@ pr.innerHTML='<option value="Todas">Todas as regionais</option>'+PR.map(r=>'<opt
 pcs.innerHTML='<option value="Todos">Todos os canais</option>'+PC.map(c=>'<option>'+esc(c)+'</option>').join('');
 pm.innerHTML=IND.map(i=>'<option value="'+i[0]+'">'+i[1]+'</option>').join('');pm.value='ipm';
 const svg=$('p-line').querySelector('svg');let cur=null;
-function line(){if(!cur)return;const W=svg.clientWidth,H=svg.clientHeight;if(!W)return;const pad={l:44,r:14,t:16,b:28},s=cur.pos,hi=Math.max(...s),lo=Math.min(...s),sp=Math.max(hi-lo,hi*.08,4),mx=Math.ceil(hi+sp*.35),mn=Math.max(0,Math.floor(lo-sp*.35));
- const x=i=>pad.l+i*(W-pad.l-pad.r)/(s.length-1),y=v=>pad.t+(1-(v-mn)/(mx-mn))*(H-pad.t-pad.b);
- const ticks=[0,.25,.5,.75,1].map(f=>mn+f*(mx-mn));const nar=W<520;
- svg.innerHTML=ticks.map(v=>'<line x1="'+pad.l+'" x2="'+(W-pad.r)+'" y1="'+y(v)+'" y2="'+y(v)+'" stroke="currentColor" stroke-opacity=".12"/><text x="'+(pad.l-6)+'" y="'+(y(v)+4)+'" text-anchor="end" font-size="11" fill="currentColor" fill-opacity=".65">'+nf(v)+'</text>').join('')+
- '<line x1="'+pad.l+'" x2="'+(W-pad.r)+'" y1="'+y(cur.posm)+'" y2="'+y(cur.posm)+'" stroke="#c1121f" stroke-dasharray="4 4"/><text x="'+(W-pad.r)+'" y="'+(y(cur.posm)-6)+'" text-anchor="end" font-size="11" fill="#c1121f">média '+nf(cur.posm)+'</text>'+
- '<polyline fill="none" stroke="#003049" stroke-width="2.5" points="'+s.map((v,i)=>x(i)+','+y(v)).join(' ')+'" class="ln"/>'+s.map((v,i)=>'<circle cx="'+x(i)+'" cy="'+y(v)+'" r="3.5" fill="#669bbc"><title>'+MO[i]+': '+nf(v)+' pontos de entrega</title></circle>'+((!nar||i%2==0)?'<text x="'+x(i)+'" y="'+(H-8)+'" text-anchor="middle" font-size="11" fill="currentColor" fill-opacity=".65">'+MO[i]+'</text>':'')).join('')}
+function line(){if(!cur)return;const W=svg.clientWidth,H=svg.clientHeight;if(!W)return;const nar=W<460,fs=nar?10:11.5;
+ const pad={l:14,r:14,t:26,b:30},s=cur.pos,hi=Math.max(...s),lo=Math.min(...s),sp=Math.max(hi-lo,hi*.06,4),mx=hi+sp*.45,mn=Math.max(0,lo-sp*.45);
+ const x=i=>pad.l+18+i*(W-pad.l-pad.r-36)/(s.length-1),y=v=>pad.t+(1-(v-mn)/(mx-mn))*(H-pad.t-pad.b);
+  svg.innerHTML='<line x1="'+pad.l+'" x2="'+(W-pad.r)+'" y1="'+y(cur.posm)+'" y2="'+y(cur.posm)+'" stroke="#c1121f" stroke-dasharray="4 4" stroke-opacity=".8"/>'+
+ '<line x1="'+pad.l+'" x2="'+(W-pad.r)+'" y1="'+(H-pad.b)+'" y2="'+(H-pad.b)+'" stroke="currentColor" stroke-opacity=".2"/>'+
+ '<polyline fill="none" stroke="#003049" stroke-width="2.5" stroke-linejoin="round" points="'+s.map((v,i)=>x(i)+','+y(v)).join(' ')+'" class="ln"/>'+
+ s.map((v,i)=>{const p=s[i-1],n=s[i+1];let d=-1,an='middle',dx=0;
+ if(p==null)d=n>v?1:-1;else if(n==null)d=p>v?1:-1;else if(v>=p&&v>=n)d=-1;else if(v<=p&&v<=n)d=1;else if(p<v){d=-1;an='end';dx=-7}else{d=-1;an='start';dx=7}
+ const ty=y(v)+(d<0?-10:fs+8);return '<circle cx="'+x(i)+'" cy="'+y(v)+'" r="4" fill="#669bbc" stroke="#fff" stroke-width="1.5"><title>'+MO[i]+': '+nf(v)+' pontos de entrega</title></circle>'+
+ '<text x="'+(x(i)+dx)+'" y="'+ty+'" text-anchor="'+an+'" font-size="'+fs+'" font-weight="600" fill="currentColor" paint-order="stroke" stroke="var(--card)" stroke-width="3">'+nf(v)+'</text>'+
+ '<text x="'+x(i)+'" y="'+(H-10)+'" text-anchor="middle" font-size="'+fs+'" fill="currentColor" fill-opacity=".7">'+MO[i]+'</text>'}).join('')}
 const ro=new ResizeObserver(line);ro.observe(svg);
 const rows=()=>pv=='r'?PR.map(r=>[r,P[r+'|'+pcs.value]]):PC.map(c=>[c,P[pr.value+'|'+c]]);
 function bars(){const k=pm.value,I=IND.find(i=>i[0]==k),R=rows().filter(x=>x[1]),mx=Math.max(...R.map(x=>x[1][k]))||1,avg=cur?cur[k]:0;
@@ -388,7 +393,7 @@ function pdraw(){const k=pr.value+'|'+pcs.value;cur=P[k];
  const nome=(pr.value=='Todas'?'todas as regionais':pr.value)+(pcs.value=='Todos'?', todos os canais':', '+pcs.value);
  $('p-lead').textContent='Filtro: '+nome+'. '+nf(cur.base)+' pontos de entrega compraram no período, de '+nf(cur.redes)+' redes, com '+nf(cur.skus)+' produtos diferentes vendidos.';
  $('p-kpis').innerHTML=kpi(pc(cur.tx),'Positivação média ('+nf(cur.posm)+' PDVs por mês)')+kpi(nf(cur.ipm,1),'Itens por PDV por mês')+kpi(nf(cur.ir,1),'Itens por rede no período')+kpi(nf(cur.freq,1),'Pedidos por PDV por mês')+kpi(nf(cur.mes,1)+' de 11','Meses com compra por PDV')+kpi(nf(cur.vkg,1)+' kg','Volume médio por item')+kpi('R$ '+nf(cur.vrs,0),'Valor médio por item')+kpi(nf(cur.ipp,1),'Itens por PDV no período');
- $('p-lsub').textContent='Pontos de entrega que compraram em cada mês, de janeiro a novembro de 2026. Maior mês: '+MO[cur.pos.indexOf(Math.max(...cur.pos))]+' ('+nf(Math.max(...cur.pos))+'); menor: '+MO[cur.pos.indexOf(Math.min(...cur.pos))]+' ('+nf(Math.min(...cur.pos))+').';
+ $('p-lsub').textContent='Pontos de entrega que compraram em cada mês, de janeiro a novembro de 2026. Linha tracejada vermelha: média de '+nf(cur.posm)+'. Maior mês: '+MO[cur.pos.indexOf(Math.max(...cur.pos))]+' ('+nf(Math.max(...cur.pos))+'); menor: '+MO[cur.pos.indexOf(Math.min(...cur.pos))]+' ('+nf(Math.min(...cur.pos))+').';
  line();bars();
  const R=rows();$('p-tsub').textContent=pv=='r'?'Cada regional com o canal escolhido no filtro ('+pcs.value+').':'Cada canal com a regional escolhida no filtro ('+pr.value+').';
  const H=[pv=='r'?'Regional':'Canal','PDVs','Positivação','PDVs por mês','Itens por PDV por mês','Itens por rede','Pedidos por PDV por mês','Meses com compra','Volume médio por item (kg)','Valor médio por item','Volume (t)'];

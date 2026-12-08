@@ -1,0 +1,31 @@
+<style>#tab-dna .pt2,#tab-dna .mt{font-size:13.5px}#tab-dna .pt2 td,#tab-dna .pt2 th,#tab-dna .mt td,#tab-dna .mt th{padding:7px 8px}#tab-dna .mt{width:100%}</style>
+<main role="tabpanel" id="tab-dna" aria-labelledby="t-dna" hidden>
+<header class="band top"><div class="wrap">
+<h1>DNA Distribuidor</h1>
+<p id="d-lead"></p>
+<div class="kpis k6" id="d-kpis"></div>
+</div></header>
+<section class="band"><div class="wrap">
+<div class="g2">
+<div class="card"><h3>Participação do portfólio food nos indiretos</h3><p class="sub">Clientes indiretos por faixa de faturamento em produtos do segmento Food. A partir de 80%, o cliente é DNA Food.</p><div id="d-fx"></div></div>
+<div class="card"><h3>DNA por subcanal de origem</h3><p class="sub">Volume em toneladas e número de clientes. Nem todo Distribuidor Food é DNA Food, e há Distribuidor comum que é.</p><div class="scroll"><table class="pt2" id="d-sub"></table></div></div>
+</div>
+<div class="card" style="margin-top:18px"><h3>Migração para Food Service: antes e depois</h3>
+<div class="vw" role="group" aria-label="Ver por" style="margin-top:8px"><button data-v="R" aria-pressed="true">Regionais da estrutura nova</button><button data-v="G" aria-pressed="false">Gerências da estrutura atual</button></div>
+<p class="sub" id="d-msub"></p><div class="scroll"><table class="pt2" id="d-mig"></table></div></div>
+<div class="card" style="margin-top:18px"><h3>Migração de regionais com o DNA</h3><p class="sub">Para onde vai o volume de cada gerência atual (t): seis regionais mais Food Service.</p><div class="scroll"><table class="mt hm" id="d-mx"></table></div></div>
+<div class="card" style="margin-top:18px"><h3>Três cenários lado a lado</h3><p class="sub">Volume, margem e equilíbrio entre unidades em cada desenho.</p><div class="scroll"><table class="pt2" id="d-cen"></table></div><p class="sub" id="d-cen2" style="margin-top:10px"></p></div>
+<div class="card" style="margin-top:18px"><h3>Food Service: o que recebe</h3><p class="sub" id="d-fsub"></p><div class="g2" id="d-fs"></div></div>
+<div class="card" style="margin-top:18px"><h3>Clientes indiretos classificados</h3>
+<div class="ctl"><label for="d-f">DNA</label><select id="d-f"><option value="">Todos</option><option>DNA Food</option><option>DNA Varejo</option><option value="fr">Fronteira (60% a 80%)</option></select><label for="d-r">Regional</label><select id="d-r"></select><input id="d-q" type="search" placeholder="Buscar cliente" aria-label="Buscar cliente"></div>
+<p class="sub"><span id="d-sum"></span></p>
+<div class="tb"><table class="stack"><thead><tr><th>Cliente</th><th>DNA</th><th>Subcanal</th><th>Regional</th><th>Gerência atual</th><th class="r">Volume (t)</th><th class="r">Faturamento</th><th class="r">% MC</th><th class="r">MC R$/kg</th><th class="r">% Food (R$)</th><th class="r">% Food (kg)</th></tr></thead><tbody id="d-tb"></tbody></table></div></div>
+<details><summary>Regras do DNA Distribuidor</summary><ul>
+<li>Indiretos: canal INDIRETO da base, subcanais Distribuidor, Distribuidor Food, Distribuidor Atacadista e Atacado.</li>
+<li>DNA Food: cliente (grupo econômico) com 80% ou mais do faturamento de janeiro a novembro de 2026 em produtos do segmento Food. Vai para Food Service.</li>
+<li>DNA Varejo: abaixo de 80%. Permanece na regional onde está.</li>
+<li>A classificação é feita por grupo de cliente, para que todos os CNPJs de um mesmo grupo fiquem com o mesmo gestor. O volume continua alocado pela UF e município de entrega.</li>
+<li>Fronteira: clientes entre 60% e 80% de food. Pequenas mudanças de mix mudam a classificação; vale revisar caso a caso.</li>
+</ul></details>
+</div></section>
+</main>

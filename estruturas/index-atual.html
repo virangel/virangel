@@ -88,6 +88,12 @@ body{display:grid;grid-template-columns:232px minmax(0,1fr);min-height:100vh}
 @container (max-width:1180px){.regs{grid-template-columns:repeat(3,minmax(0,1fr));row-gap:26px}.regs::before,.regs::after,.reg::before{display:none}}
 @container (max-width:680px){.regs{grid-template-columns:repeat(2,minmax(0,1fr))}}
 @container (max-width:400px){.regs{grid-template-columns:minmax(0,1fr)}}
+.tb td,.tb th{white-space:nowrap}.tb td{max-width:20em;overflow:hidden;text-overflow:ellipsis}.tb td.uf{max-width:9em}
+@media(max-width:600px){.tb td,.tb td.uf{max-width:none;white-space:normal}}
+.card{container-type:inline-size}#tab-clientes .tb table{font-size:13.5px}#tab-clientes .tb td,#tab-clientes .tb th{padding:7px 9px}
+@container (max-width:1080px){#tab-clientes .tb tr>:nth-child(4),#tab-clientes .tb tr>:nth-child(7),#tab-clientes .tb tr>:nth-child(10),#tab-clientes .tb tr>:nth-child(12),#tab-clientes .tb tr>:nth-child(13){display:none}}
+@container (max-width:720px){#tab-clientes .tb td:nth-child(1){max-width:12em}#tab-clientes .tb td:nth-child(3){max-width:9.5em}#tab-clientes .tb td,#tab-clientes .tb th{padding:7px 6px}}
+@container (max-width:720px){#tab-clientes .tb tr>:nth-child(2),#tab-clientes .tb tr>:nth-child(11){display:none}}
 .exp body{display:block}.exp .side{display:none}
 
 .exp .regs{grid-template-columns:repeat(6,minmax(0,1fr))!important}.exp .regs::before,.exp .regs::after,.exp .reg::before{display:block!important}.exp .kpis{grid-template-columns:repeat(4,minmax(0,1fr))!important}.exp .cap{width:1320px}.exp .vw{display:none}
@@ -206,7 +212,7 @@ body{display:grid;grid-template-columns:232px minmax(0,1fr);min-height:100vh}
 <div class="card"><h3>Maiores clientes do filtro</h3><p class="sub" id="c-topsub"></p><div id="c-top"></div></div>
 <div class="card"><h3>Clientes por regional e canal</h3><p class="sub">Número de clientes. Clique numa célula para filtrar.</p><div class="scroll"><table class="mt hm" id="c-mx"></table></div></div>
 </div>
-<div class="card" style="margin-top:18px"><h3>Lista de clientes</h3><p class="sub" id="c-sum"></p>
+<div class="card" style="margin-top:18px"><h3>Lista de clientes</h3><p class="sub"><span id="c-sum"></span> Em telas menores algumas colunas ficam ocultas; o Excel traz todas.</p>
 <div class="tb"><table class="stack"><thead><tr><th>Cliente</th><th>Regional</th><th>Canal</th><th>UFs</th><th class="r">Volume (t)</th><th class="r">Faturamento</th><th class="r">MC estimada</th><th class="r">% MC</th><th class="r">MC R$/kg</th><th class="r">Pontos de entrega</th><th class="r">Itens</th><th class="r">Meses com compra</th><th class="r">Pedidos</th></tr></thead><tbody id="c-tb"></tbody></table></div></div>
 </div></section>
 </main>
@@ -351,7 +357,7 @@ function cdraw(){const r=cr.value,c=cc.value,q=cq.value.trim().toUpperCase(),o=c
  const M={};N.c.filter(x=>!q||String(x[2]).toUpperCase().includes(q)).forEach(x=>{const k=x[0]+'|'+x[1];M[k]=(M[k]||0)+1});const mm=Math.max(1,...Object.values(M));
  $('c-mx').innerHTML='<thead><tr><th>Canal</th>'+RG.map(r=>'<th>'+esc(RN(r))+'</th>').join('')+'</tr></thead><tbody>'+chUsed.map(ch=>'<tr><td>'+esc(ch)+'</td>'+RG.map(rg=>{const n=M[rg+'|'+ch]||0,a=n/mm,sel=rg==r&&ch==c;return '<td tabindex="0" role="button" data-r="'+rg+'" data-c="'+esc(ch)+'" class="'+(sel?'sel':'')+'" style="background:rgba(0,48,73,'+(a*.85).toFixed(2)+');color:'+(a>.45?'#fdf0d5':'inherit')+'">'+(n||'')+'</td>'}).join('')+'</tr>').join('')+'</tbody>';
  $('c-sum').textContent=nf(L.length)+' linhas de cliente'+(L.length>500?'; mostrando as 500 primeiras pela ordem escolhida.':'.');
- $('c-tb').innerHTML=L.slice(0,500).map(x=>{const m=x[4]?x[5]/x[4]:0;return '<tr><td>'+esc(x[2])+'</td><td>'+esc(RN(x[0]))+'</td><td>'+esc(x[1])+'</td><td>'+esc(x[7])+'</td><td class="r">'+nf(x[3],1)+'</td><td class="r">'+mil(x[4])+'</td><td class="r">'+mil(x[5])+'</td><td class="r mc '+cls(m)+'">'+pc(m)+'</td><td class="r">'+nf(kgv(x[5],x[3]),2)+'</td><td class="r">'+nf(x[6])+'</td><td class="r">'+nf(x[8])+'</td><td class="r">'+nf(x[9])+'</td><td class="r">'+nf(x[10])+'</td></tr>'}).join('')}
+ $('c-tb').innerHTML=L.slice(0,500).map(x=>{const m=x[4]?x[5]/x[4]:0;return '<tr><td title="'+esc(x[2])+'">'+esc(x[2])+'</td><td>'+esc(RN(x[0]))+'</td><td title="'+esc(x[1])+'">'+esc(x[1])+'</td><td class="uf" title="'+esc(x[7])+'">'+esc(x[7])+'</td><td class="r">'+nf(x[3],1)+'</td><td class="r">'+mil(x[4])+'</td><td class="r">'+mil(x[5])+'</td><td class="r mc '+cls(m)+'">'+pc(m)+'</td><td class="r">'+nf(kgv(x[5],x[3]),2)+'</td><td class="r">'+nf(x[6])+'</td><td class="r">'+nf(x[8])+'</td><td class="r">'+nf(x[9])+'</td><td class="r">'+nf(x[10])+'</td></tr>'}).join('')}
 [cr,cc,co].forEach(e=>e.addEventListener('change',cdraw));cq.addEventListener('input',cdraw);
 const mxPick=e=>{const td=e.target.closest('td[data-r]');if(!td)return;if(cr.value==td.dataset.r&&cc.value==td.dataset.c){cr.value='';cc.value=''}else{cr.value=td.dataset.r;cc.value=td.dataset.c}cdraw()};
 $('c-mx').addEventListener('click',mxPick);$('c-mx').addEventListener('keydown',e=>{if(e.key=='Enter'||e.key==' '){e.preventDefault();mxPick(e)}});

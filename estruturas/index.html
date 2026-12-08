@@ -71,7 +71,7 @@ body{display:grid;grid-template-columns:232px minmax(0,1fr);min-height:100vh}
 .kpi b{font-size:clamp(20px,2.4vw,28px)}
 .g2{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:18px}
 .card{background:var(--card);border:1px solid var(--line);border-radius:10px;padding:16px 18px}.card h3{font-size:19px;font-weight:600}.sub{color:var(--mut);font-size:14px;margin:4px 0 12px}
-.hb2{display:grid;grid-template-columns:minmax(0,13em) minmax(0,1fr) 6.5em 5em;gap:8px;align-items:center;font-size:14px;margin-bottom:7px}.hb2>span:first-child{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.hb2 small{display:block;color:var(--mut);font-size:12px}.hb2 .b{height:12px;background:var(--soft);border-radius:3px}.hb2 .b i{display:block;height:100%;background:#003049;border-radius:3px}.hb2 .r{text-align:right;white-space:nowrap}
+.hb2{display:grid;grid-template-columns:minmax(0,1.5fr) minmax(70px,1fr) 6.5em 5.5em;gap:8px;align-items:center;font-size:14px;margin-bottom:7px}.hb2>span:first-child{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.hb2 small{display:block;color:var(--mut);font-size:12px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.hb2 .b{height:12px;background:var(--soft);border-radius:3px}.hb2 .b i{display:block;height:100%;background:#003049;border-radius:3px}.hb2 .r{text-align:right;white-space:nowrap}.hb2.hd{font-size:12px;font-weight:600;color:var(--mut);border-bottom:1px solid var(--line);padding-bottom:6px;margin-bottom:10px;align-items:end}.hb2.hd small{font-weight:400}.hb2.hd>span{white-space:normal}
 .hm td[data-r]{cursor:pointer;text-align:center}.hm td.sel{outline:3px solid #c1121f;outline-offset:-3px}.hm td:focus-visible{outline:3px solid var(--steel);outline-offset:-3px}.hm th{text-align:center}
 .ctl.dk label{color:#d9e6ee}.ctl.dk{margin-top:18px}
 #p-line{position:relative;min-height:300px}#p-line>svg{position:absolute;inset:0;width:100%;height:100%;overflow:visible}.mut{color:var(--mut)}
@@ -81,7 +81,7 @@ body{display:grid;grid-template-columns:232px minmax(0,1fr);min-height:100vh}
 @media(prefers-reduced-motion:no-preference){.ln{stroke-dasharray:2000;stroke-dashoffset:2000;animation:dr 1.2s ease-out forwards}@keyframes dr{to{stroke-dashoffset:0}}}
 @media(max-width:1100px){.kpis.k6{grid-template-columns:repeat(3,minmax(0,1fr))}.g2{grid-template-columns:minmax(0,1fr)}}
 @media(max-width:900px){body{display:block}.side{position:sticky;top:0;z-index:6;height:auto;flex-direction:row;flex-wrap:wrap;align-items:center;gap:8px;padding:8px 12px}.brand{display:none}.tl{flex-direction:row;overflow-x:auto;flex:1 1 100%}.tl [role=tab]{flex:none;border-left:0;border-bottom:3px solid transparent;padding:8px 12px}.tl [role=tab][aria-selected=true]{border-bottom-color:#c1121f}.exb{flex-direction:row;flex-wrap:wrap;margin:0}}
-@media(max-width:600px){.kpis.k6,.kpis.k4{grid-template-columns:repeat(2,minmax(0,1fr))}.hb2{grid-template-columns:minmax(0,1fr) 5.5em 4.5em}.hb2 .b{display:none}}
+@media(max-width:600px){.kpis.k6,.kpis.k4{grid-template-columns:repeat(2,minmax(0,1fr))}.hb2{grid-template-columns:minmax(0,1fr) 5.5em 4.8em}.hb2 .b,.hb2.hd>span:nth-child(2){display:none}}
 
 .wrap{container-type:inline-size}
 .rh .n{flex-wrap:wrap;row-gap:0}.cv{flex-wrap:wrap;row-gap:0}.cn{overflow-wrap:anywhere}
@@ -343,9 +343,10 @@ function cdraw(){const r=cr.value,c=cc.value,q=cq.value.trim().toUpperCase(),o=c
  const byT=L.slice().sort((a,b)=>b[3]-a[3]);const top20=byT.slice(0,20).reduce((a,x)=>a+x[3],0);
  $('c-kpis').innerHTML=kpi(nf(redes),'Clientes (redes)')+kpi(nf(pdv),'Pontos de entrega')+kpi(nf(t)+' t','Volume')+kpi(mi(rs),'Faturamento')+kpi(pc(rs?mc/rs:0),'Margem estimada, R$ '+nf(kgv(mc,t),2)+'/kg')+kpi(pc(t?top20/t:0),'Volume dos 20 maiores');
  const T=L.slice(0,15),mx=Math.max(1,...T.map(key));
- $('c-topsub').textContent=L.length?'Os '+T.length+' primeiros pela ordem escolhida. Valor à direita: margem por kg.':'Nenhum cliente com esse filtro.';
+ $('c-topsub').textContent=L.length?'Os '+T.length+' primeiros pela ordem escolhida.':'Nenhum cliente com esse filtro.';
  const lab=o=='kg'?(x=>'R$ '+nf(kgv(x[5],x[3]),2)):o=='3'?(x=>nf(x[3])+' t'):o=='8'?(x=>nf(x[8])+' itens'):(x=>mr(x[+o]));
- $('c-top').innerHTML=T.map(x=>{const v=Math.max(0,key(x));const k=kgv(x[5],x[3]);return '<div class="hb2"><span title="'+esc(x[2])+'">'+esc(x[2])+'<small>'+esc(RN(x[0]))+' | '+esc(x[1])+'</small></span><div class="b"><i style="width:'+Math.max(1,v/mx*100)+'%"></i></div><span class="r">'+lab(x)+'</span><span class="r mc '+cls(x[4]?x[5]/x[4]:0)+'">R$ '+nf(k,2)+'</span></div>'}).join('');
+ const vt={'3':'Volume','4':'Faturamento','5':'Margem','kg':'MC R$/kg','8':'Itens'}[o];
+ $('c-top').innerHTML=(T.length?'<div class="hb2 hd"><span>Cliente<small>Regional | canal</small></span><span></span><span class="r">'+vt+'</span><span class="r">MC R$/kg</span></div>':'')+T.map(x=>{const v=Math.max(0,key(x));const k=kgv(x[5],x[3]);return '<div class="hb2"><span title="'+esc(x[2])+'">'+esc(x[2])+'<small>'+esc(RN(x[0]))+' | '+esc(x[1])+'</small></span><div class="b"><i style="width:'+Math.max(1,v/mx*100)+'%"></i></div><span class="r">'+lab(x)+'</span><span class="r mc '+cls(x[4]?x[5]/x[4]:0)+'">R$ '+nf(k,2)+'</span></div>'}).join('');
  // matriz contagem
  const M={};N.c.filter(x=>!q||String(x[2]).toUpperCase().includes(q)).forEach(x=>{const k=x[0]+'|'+x[1];M[k]=(M[k]||0)+1});const mm=Math.max(1,...Object.values(M));
  $('c-mx').innerHTML='<thead><tr><th>Canal</th>'+RG.map(r=>'<th>'+esc(RN(r))+'</th>').join('')+'</tr></thead><tbody>'+chUsed.map(ch=>'<tr><td>'+esc(ch)+'</td>'+RG.map(rg=>{const n=M[rg+'|'+ch]||0,a=n/mm,sel=rg==r&&ch==c;return '<td tabindex="0" role="button" data-r="'+rg+'" data-c="'+esc(ch)+'" class="'+(sel?'sel':'')+'" style="background:rgba(0,48,73,'+(a*.85).toFixed(2)+');color:'+(a>.45?'#fdf0d5':'inherit')+'">'+(n||'')+'</td>'}).join('')+'</tr>').join('')+'</tbody>';

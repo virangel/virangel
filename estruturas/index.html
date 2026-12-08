@@ -1,7 +1,7 @@
 <!DOCTYPE html>
 <html lang="pt-BR"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Painel Comercial: Estruturas, Clientes e Produtividade</title>
-<meta name="claude:search" content="Painel comercial com menu lateral e cinco páginas: estrutura nova por regionais e canais, estrutura atual por gerências, clientes pela nova distribuição e produtividade com positivação, itens por cliente e por rede, frequência de compra e volume e valor médio por item, e o DNA Distribuidor, que separa os indiretos em DNA Food, transferidos para Food Service, e DNA Varejo, que ficam nas regionais. Mostra volume, faturamento e margem de contribuição estimada, com filtros por regional e canal, gráficos e tabelas. Tem botões para exportar em PDF para apresentação e em Excel.">
+<meta name="claude:search" content="Painel comercial com menu lateral e cinco páginas: estrutura nova por regionais e canais, estrutura atual por gerências, clientes pela nova distribuição e produtividade com positivação, itens por cliente e por rede, frequência de compra e volume e valor médio por item, e o DNA Distribuidor, que separa os indiretos em DNA Food, transferidos para Food Service, e DNA Varejo, que ficam nas regionais. Mostra volume, faturamento e margem de contribuição estimada, com filtros por regional e canal, gráficos e tabelas. Tem uma página para baixar books em PowerPoint por regional e por gerência, e botões para exportar em PDF para apresentação e em Excel.">
 <link rel="preconnect" href="https://fonts.googleapis.com"><link href="https://fonts.googleapis.com/css2?family=Outfit:wght@500;600;700&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
 <style>
 /* VOICE: relatório de diretoria comercial, sóbrio, a conclusão primeiro
@@ -118,7 +118,7 @@ body{display:grid;grid-template-columns:232px minmax(0,1fr);min-height:100vh}
 .reg .chs .ch button{cursor:pointer}
 @media(max-width:700px){.cmp{grid-template-columns:minmax(0,1fr)}.hb{grid-template-columns:7.5em minmax(0,1fr) 4.8em 5.8em;font-size:13px}}
 </style><script>new MutationObserver(()=>{for(const c of document.querySelectorAll('.stack td:not([data-l])')){let i=0,p=c;while(p=p.previousElementSibling)i+=p.colSpan;c.dataset.l=c.closest('table').rows[0].cells[i]?.textContent||''}}).observe(document,{childList:true,subtree:true})</script></head><body>
-<nav class="side" aria-label="Páginas do painel"><div class="brand">Painel Comercial<small>Jan a nov/2026</small></div><div role="tablist" aria-orientation="vertical" class="tl"><button role="tab" id="t-nova" aria-controls="tab-nova" aria-selected="true">Estrutura nova</button><button role="tab" id="t-atual" aria-controls="tab-atual" aria-selected="false">Estrutura atual</button><button role="tab" id="t-clientes" aria-controls="tab-clientes" aria-selected="false">Clientes</button><button role="tab" id="t-produtividade" aria-controls="tab-produtividade" aria-selected="false">Produtividade</button><button role="tab" id="t-dna" aria-controls="tab-dna" aria-selected="false">DNA Distribuidor</button></div><div class="exb"><button class="ex" id="xpdf" hidden>Exportar PDF</button><button class="ex x2" id="xxls" hidden>Exportar Excel</button><div id="msg" role="status"></div></div></nav>
+<nav class="side" aria-label="Páginas do painel"><div class="brand">Painel Comercial<small>Jan a nov/2026</small></div><div role="tablist" aria-orientation="vertical" class="tl"><button role="tab" id="t-nova" aria-controls="tab-nova" aria-selected="true">Estrutura nova</button><button role="tab" id="t-atual" aria-controls="tab-atual" aria-selected="false">Estrutura atual</button><button role="tab" id="t-clientes" aria-controls="tab-clientes" aria-selected="false">Clientes</button><button role="tab" id="t-produtividade" aria-controls="tab-produtividade" aria-selected="false">Produtividade</button><button role="tab" id="t-dna" aria-controls="tab-dna" aria-selected="false">DNA Distribuidor</button><button role="tab" id="t-books" aria-controls="tab-books" aria-selected="false">Books PowerPoint</button></div><div class="exb"><button class="ex" id="xpdf" hidden>Exportar PDF</button><button class="ex x2" id="xxls" hidden>Exportar Excel</button><div id="msg" role="status"></div></div></nav>
 <div class="mainc">
 <main role="tabpanel" id="tab-nova" aria-labelledby="t-nova">
 <div class="cap" id="cap-nova"><header class="band top"><div class="wrap">
@@ -269,6 +269,19 @@ body{display:grid;grid-template-columns:232px minmax(0,1fr);min-height:100vh}
 <li>A classificação é feita por grupo de cliente, para que todos os CNPJs de um mesmo grupo fiquem com o mesmo gestor. O volume continua alocado pela UF e município de entrega.</li>
 <li>Fronteira: clientes entre 60% e 80% de food. Pequenas mudanças de mix mudam a classificação; vale revisar caso a caso.</li>
 </ul></details>
+</div></section>
+</main>
+<style>#tab-books .bk{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:16px}#tab-books .bc{background:var(--card);border:1px solid var(--line);border-radius:10px;padding:16px 18px;display:flex;flex-direction:column;gap:6px}#tab-books .bc h3{font-size:19px;font-weight:600}#tab-books .bc .st{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:6px 12px;margin:6px 0 4px;font-size:14px}#tab-books .bc .st b{display:block;font-size:18px}#tab-books .bc .st span{color:var(--mut);font-size:12.5px}#tab-books .bc .dl{margin-top:auto;display:inline-flex;justify-content:center;align-items:center;min-height:44px;padding:8px 16px;border-radius:6px;background:#c1121f;color:#fff;font:600 15px Inter,sans-serif;text-decoration:none;border:0;cursor:pointer}#tab-books .bc .dl.sec{background:#003049}#tab-books .bc .dl:focus-visible{outline:3px solid var(--steel);outline-offset:2px}#tab-books .bc .dl[aria-busy=true]{opacity:.6;cursor:wait}#tab-books h2{font-size:22px;margin:26px 0 12px}#tab-books .bk.k2{grid-template-columns:repeat(2,minmax(0,1fr))}@media(max-width:1100px){#tab-books .bk{grid-template-columns:repeat(2,minmax(0,1fr))}}@media(max-width:640px){#tab-books .bk,#tab-books .bk.k2{grid-template-columns:minmax(0,1fr)}}</style>
+<main role="tabpanel" id="tab-books" aria-labelledby="t-books" hidden>
+<header class="band top"><div class="wrap">
+<h1>Books em PowerPoint</h1>
+<p>Baixe o book de cada regional da estrutura nova ou de cada gerência da estrutura atual, com tudo o que está neste painel: antes e depois da mudança, canais, produtividade, principais clientes, DNA Distribuidor e pontos de atenção. Os books completos reúnem as seis unidades com a visão geral e as decisões para a diretoria.</p>
+<p id="b-msg" role="status" style="min-height:1.4em"></p>
+</div></header>
+<section class="band"><div class="wrap">
+<h2>Books completos</h2><div class="bk k2" id="b-full"></div>
+<h2>Um book por regional: estrutura nova</h2><div class="bk" id="b-reg"></div>
+<h2>Um book por gerência: estrutura atual</h2><div class="bk" id="b-ger"></div>
 </div></section>
 </main>
 </div><script>{
@@ -460,7 +473,7 @@ function mig(){const L=X[mv],nm=mv=='R'?'Regional':'Gerência';
  const H=[nm,'Antes<br>volume (t)','Antes<br>% MC','Antes<br>R$/kg','Indiretos<br>(t)','DNA Varejo<br>fica (t)','DNA Food<br>sai (t)','% do<br>volume','Depois<br>volume (t)','Depois<br>% MC','Depois<br>R$/kg','Variação<br>R$/kg'];
  const row=x=>{const d=kg(x.depois)-kg(x.antes);return [esc(x.u),nf(x.antes.t),pc(pm(x.antes)),'R$ '+nf(kg(x.antes),2),nf(x.ind.t),nf(x.varejo.t),'<b>'+nf(x.food.t)+'</b>',pc(x.food.t/x.antes.t),nf(x.depois.t),pc(pm(x.depois)),'R$ '+nf(kg(x.depois),2),'<span style="color:'+(d<0?'#c1121f':'inherit')+'">'+(d>=0?'+':'')+nf(d,2)+'</span>']};
  const S=k=>L.reduce((a,x)=>{['t','rs','mc'].forEach(f=>a[f]+=x[k][f]);return a},{t:0,rs:0,mc:0});
- const tot={u:'Total sem Food Service',antes:S('antes'),ind:S('ind'),varejo:S('varejo'),food:S('food'),depois:S('depois')};
+ const tot={u:mv=='R'?'Total das regionais':'Total das gerências',antes:S('antes'),ind:S('ind'),varejo:S('varejo'),food:S('food'),depois:S('depois')};
  $('d-mig').innerHTML='<thead><tr>'+H.map((h,i)=>'<th'+(i?' class="r"':'')+'>'+h+'</th>').join('')+'</tr></thead><tbody>'+L.slice().sort((a,b)=>b.food.t-a.food.t).map(x=>'<tr>'+row(x).map((v,i)=>'<td'+(i?' class="r"':'')+'>'+v+'</td>').join('')+'</tr>').join('')+'<tr class="tot">'+row(tot).map((v,i)=>'<td'+(i?' class="r"':'')+'>'+v+'</td>').join('')+'</tr><tr class="tot"><td>Food Service (DNA Food)</td><td class="r">0</td><td></td><td></td><td></td><td></td><td></td><td></td><td class="r">'+nf(F.t)+'</td><td class="r">'+pc(pm(F))+'</td><td class="r">R$ '+nf(kg(F),2)+'</td><td></td></tr></tbody>'}
 document.querySelectorAll('#tab-dna .vw button').forEach(b=>b.addEventListener('click',()=>{mv=b.dataset.v;document.querySelectorAll('#tab-dna .vw button').forEach(x=>x.setAttribute('aria-pressed',x==b?'true':'false'));mig()}));
 mig();
@@ -489,8 +502,29 @@ function ld(){const f=df.value,r=dr.value,q=dq.value.trim().toUpperCase();
 [df,dr].forEach(e=>e.addEventListener('change',ld));dq.addEventListener('input',ld);ld();
 }
 </script>
+<script>window.__BF={"books/Book_Estrutura_Atual_Gerencias.pptx": [63, 472001], "books/Book_Estrutura_Nova_Regionais.pptx": [57, 414304], "books/gerencias/Gerencia_CENO.pptx": [11, 98852], "books/gerencias/Gerencia_Key_Account.pptx": [11, 96555], "books/gerencias/Gerencia_Leste.pptx": [11, 99525], "books/gerencias/Gerencia_NE.pptx": [11, 98449], "books/gerencias/Gerencia_SP.pptx": [11, 99920], "books/gerencias/Gerencia_Sul.pptx": [11, 98779], "books/regionais/Regional_Centro_Oeste_e_MG.pptx": [10, 88899], "books/regionais/Regional_NONE.pptx": [10, 89582], "books/regionais/Regional_Rio_de_Janeiro.pptx": [10, 88952], "books/regionais/Regional_SPC.pptx": [10, 88703], "books/regionais/Regional_SPI.pptx": [10, 89636], "books/regionais/Regional_Sul.pptx": [10, 88465]};</script>
 <script>{
-const tabs=['nova','atual','clientes','produtividade','dna'].map(n=>[n,'t-'+n,'tab-'+n]);
+const BF=window.__BF,DX=window.__DNA,$=id=>document.getElementById(id);
+const nf=(x,d=0)=>x.toLocaleString('pt-BR',{minimumFractionDigits:d,maximumFractionDigits:d});
+const pc=x=>nf(x*100,1)+'%',kg=o=>o.t?o.mc/(o.t*1000):0,pm=o=>o.rs?o.mc/o.rs:0;
+const mb=b=>nf(b/1024,0)+' KB';
+const card=(tit,sub,file,stats,sec)=>{const f=BF[file]||[0,0];return '<article class="bc"><h3>'+tit+'</h3><p class="sub" style="margin:0">'+sub+'</p>'+(stats?'<div class="st">'+stats.map(s=>'<div><b>'+s[0]+'</b><span>'+s[1]+'</span></div>').join('')+'</div>':'')+'<p class="sub" style="margin:2px 0 8px">'+f[0]+' slides, PowerPoint, '+mb(f[1])+'</p><a class="dl'+(sec?' sec':'')+'" href="'+file+'" download="'+file.split('/').pop()+'" data-f="'+file+'">Baixar book</a></article>'};
+const st=x=>[[nf(x.antes.t)+' t',pc(pm(x.antes))+' de MC'],['R$ '+nf(kg(x.antes),2),'margem por kg'],[nf(x.food.t)+' t','DNA Food para FS'],['R$ '+nf(kg(x.depois),2),'R$/kg depois do DNA']];
+$('b-full').innerHTML=card('Book da estrutura nova','Seis regionais, visão geral, migração, DNA Distribuidor e decisões.','books/Book_Estrutura_Nova_Regionais.pptx',null)+card('Book da estrutura atual','Seis gerências, equipes, para onde vai cada carteira e DNA Distribuidor.','books/Book_Estrutura_Atual_Gerencias.pptx',null,1);
+const RF={'Rio de Janeiro':'Regional_Rio_de_Janeiro','Sul':'Regional_Sul','SPC':'Regional_SPC','SPI':'Regional_SPI','Centro Oeste + MG':'Regional_Centro_Oeste_e_MG','NONE':'Regional_NONE'};
+const RS={'Rio de Janeiro':'Rio de Janeiro e Espírito Santo','Sul':'Paraná, Santa Catarina e Rio Grande do Sul','SPC':'São Paulo Capital e região metropolitana','SPI':'Interior de São Paulo','Centro Oeste + MG':'Centro Oeste e Minas Gerais','NONE':'Norte e Nordeste'};
+$('b-reg').innerHTML=DX.R.map(x=>card('Regional '+x.u,RS[x.u],'books/regionais/'+RF[x.u]+'.pptx',st(x))).join('');
+$('b-ger').innerHTML=DX.G.map(x=>card('Gerência '+x.u,'Estrutura atual','books/gerencias/Gerencia_'+x.u.replace(/ /g,'_')+'.pptx',st(x),1)).join('');
+const msg=t=>$('b-msg').textContent=t;
+let dl=null;(async()=>{try{dl=window.claude&&window.claude.use?await window.claude.use('downloads'):null}catch(e){dl=null}})();
+document.getElementById('tab-books').addEventListener('click',async e=>{const a=e.target.closest('a.dl');if(!a||!dl)return;e.preventDefault();if(a.getAttribute('aria-busy')=='true')return;
+ const name=a.getAttribute('download');a.setAttribute('aria-busy','true');msg('Preparando '+name+'...');
+ try{const f=a.dataset.f;window.__BK=window.__BK||{};if(!window.__BK[f])await new Promise((ok,ko)=>{const sc=document.createElement('script');sc.src=f.replace(/\.pptx$/,'.js');sc.onload=ok;sc.onerror=()=>ko(new Error('arquivo não encontrado'));document.head.appendChild(sc)});const bin=atob(window.__BK[f]);const buf=new Uint8Array(bin.length);for(let i=0;i<bin.length;i++)buf[i]=bin.charCodeAt(i);await dl.save({filename:name,data:buf});msg('Arquivo pronto: '+name)}
+ catch(err){msg('Não foi possível baixar '+name+(err&&err.message?': '+err.message:'.'))}finally{a.removeAttribute('aria-busy')}});
+}
+</script>
+<script>{
+const tabs=['nova','atual','clientes','produtividade','dna','books'].map(n=>[n,'t-'+n,'tab-'+n]);
 function show(k){tabs.forEach(([n,t,p])=>{document.getElementById(t).setAttribute('aria-selected',n==k?'true':'false');document.getElementById(p).hidden=n!=k});if(window.__redraw)requestAnimationFrame(window.__redraw)}
 tabs.forEach(([n,t])=>document.getElementById(t).addEventListener('click',()=>{show(n);if(location.hash!='#'+n)history.replaceState(null,'','#'+n)}));
 const fromHash=()=>{const h=location.hash.slice(1);show(tabs.some(t=>t[0]==h)?h:'nova')};

@@ -1,15 +1,8 @@
 import pandas as pd, numpy as np, json, re
-v=pd.read_pickle('data/vm.pkl')
-v['Cliente']=v['Grp Cliente'].where(v['Grp Cliente']!='-',v['Nome Fantasia'])
+v=pd.read_pickle('data/nfm.pkl'); v=v[v.G.notna()].copy()
 MO=['Jan','Fev','Mar','Abr','Mai','Jun','Jul','Ago','Set','Out','Nov']
-v['m']=v['Mês'].map({m:i for i,m in enumerate(MO)})
-RS={'Regional Rio de Janeiro':'Rio de Janeiro','Regional Sul':'Sul','Regional SPC':'SPC','Regional SPI':'SPI','Regional Centro Oeste + MG':'Centro Oeste + MG','Regional NONE':'NONE'}
-GN={'GERENTE LESTE':'Leste','GERENTE SUL':'Sul','GERENTE SP':'SP','GERENTE KEY ACCOUNT':'Key Account','GERENTE CENO':'CENO','GERENTE NE':'NE'}
-v['R']=v.Regional.map(RS); v['G']=v['Gerente - CARTEIRA'].map(GN)
-dx=json.load(open('data/dna.json')); dna={c[0]:c[11] for c in dx['cli']}
-v['dna']=np.where(v.Canal.eq('INDIRETO'),v.Cliente.map(dna),None)
-v['Rd']=np.where(v.dna=='DNA Food','Food Service',v.R)
-v['sku']=v['Cód. Prod.'].astype(str); v['prod']=v['Descr. Prod.']
+GN={'GERENTE LESTE':'Leste','GERENTE SUL':'Sul','GERENTE SP':'SP','GERENTE KEY ACCOUNT':'Key Account','GERENTE CENO':'CENO','GERENTE NE':'NE','GERENTE FOOD BRASIL':'Food Brasil'}
+FIM=pd.Timestamp('2026-11-30')
 def fam(cat,desc):
     d=str(desc).upper()
     if re.search('MUSS|MUÇ|MUCAR',d): return 'Muçarela'
@@ -27,7 +20,7 @@ r['v1']=r.Volume; r['p1']=np.where(r.Volume>0,r['Receita Bruta']/r.Volume,0)
 r['v0']=np.where(r['% vs PY']>-1,r.Volume/(1+r['% vs PY']),0); r['p0']=np.where(r['% vs PY']>-1,r.p1-r['Δ R$/KG vs PY'],0)
 r['rs0']=r.v0*r.p0; r['rb_']=r['Receita Bruta']
 # rateio outubro por (carteira, produto) para unidades novas
-vo=v[(v.m==9)&(v.Peso>0)].copy(); vo['cod']=pd.to_numeric(vo['Cód. Prod.'],errors='coerce')
+vo=v[(v.m==9)&(v.Peso>0)].copy()
 sh=vo.groupby(['Equipe - CARTEIRA','cod','Rd']).Peso.sum(); sh=sh/sh.groupby(level=[0,1]).transform('sum')
 sh2=vo.groupby(['Equipe - CARTEIRA','Rd']).Peso.sum(); sh2=sh2/sh2.groupby(level=0).transform('sum')
 rows=[]
@@ -89,16 +82,20 @@ def unit(d,pl,sub):
     # 4 clientes e recorrência (PDV)
     pm_=p.groupby(['Código','m']).agg(kg=('Peso','sum')).reset_index()
     act=pm_.groupby('m')['Código'].nunique().reindex(range(11),fill_value=0)
-    st=pm_.groupby('Código').agg(f=('m','min'),l=('m','max'),n=('m','nunique'),kg=('kg','sum'))
-    gap=pm_.sort_values('m').groupby('Código').m.apply(lambda s: float(np.median(np.diff(s))) if len(s)>1 else np.nan)
-    st['ciclo']=gap; st['lim']=np.where(st.ciclo.notna(),np.maximum(2*st.ciclo,2),3); st['atr']=10-st.l
-    st['perd']=st.atr>st.lim; st['novo']=st.f>=3; st['kgm']=st.kg/(st.l-st.f+1)
+    dd=p.groupby(['Código','dia']).Peso.sum().reset_index()
+    st=dd.groupby('Código').agg(f=('dia','min'),l=('dia','max'),n=('dia','nunique'),kg=('Peso','sum'))
+    st['nm']=pm_.groupby('Código').m.nunique()
+    gap=dd.sort_values('dia').groupby('Código').dia.apply(lambda s: float(np.median(np.diff(s.values).astype('timedelta64[D]').astype(float))) if len(s)>1 else np.nan)
+    st['ciclo']=gap; st['lim']=np.where(st.ciclo.notna(),np.maximum(2*st.ciclo,45),90); st['atr']=(FIM-st.l).dt.days
+    cad=p.groupby('Código').cad.first(); st['cad']=cad
+    st['perd']=st.atr>st.lim; st['novo']=st.cad>=pd.Timestamp('2026-01-01'); st['kgm']=st.kg/(((st.l-st.f).dt.days/30.4)+1)
     nov=st[st.novo&~st.perd]; per=st[st.perd&~st.novo]
-    o['cli4']=dict(base=int(len(st)),rec=int((st.n>=2).sum()),ativosB=int(pm_[pm_.m.isin(B)]['Código'].nunique()),dentro=int((~st.perd).sum()),perd=int(st.perd.sum()),novos=int(st.novo.sum()),
+    o['cli4']=dict(base=int(len(st)),rec=int((st.nm>=2).sum()),ativosB=int(pm_[pm_.m.isin(B)]['Código'].nunique()),dentro=int((~st.perd).sum()),perd=int(st.perd.sum()),novos=int(st.novo.sum()),
         kgnov=float(nov.kgm.sum()/1000),kgper=float(per.kgm.sum()/1000),ciclo=float(st.ciclo.median()) if st.ciclo.notna().any() else 0,
-        act=act.tolist(),nm=st[st.novo].groupby('f').size().reindex(range(11),fill_value=0).tolist(),pm=st[st.perd].groupby('l').size().reindex(range(11),fill_value=0).tolist())
+        act=act.tolist(),nm=st[st.novo].groupby(st.cad.dt.month-1).size().reindex(range(11),fill_value=0).tolist(),pm=st[st.perd].groupby(st.l.dt.month-1).size().reindex(range(11),fill_value=0).tolist(),
+        novper=int((st.novo&st.perd).sum()))
     nm_=p.drop_duplicates('Código').set_index('Código').Cliente
-    lp=per.sort_values('kgm',ascending=False).head(8); o['perdidos']=[[nm_.get(i,i),i,MO[int(x.l)],float(x.kgm/1000),float(x.ciclo) if x.ciclo==x.ciclo else None] for i,x in lp.iterrows()]
+    lp=per.sort_values('kgm',ascending=False).head(8); o['perdidos']=[[nm_.get(i,i),i,x.l.strftime('%d/%m'),float(x.kgm/1000),float(x.ciclo) if x.ciclo==x.ciclo else None] for i,x in lp.iterrows()]
     # 5 frequência e kg por pedido
     fq=p.groupby('m').agg(ped=('DOCUMENTO','nunique'),cli=('Código','nunique'),kg=('Peso','sum')).reindex(range(11),fill_value=0)
     o['freq']=dict(ped=fq.ped.tolist(),cli=fq.cli.tolist(),kg=(fq.kg/1000).tolist())
@@ -137,7 +134,7 @@ def unit(d,pl,sub):
     return rnd(o)
 out={'atual':{},'nova':{}}
 out['atual']['Total']=unit(v,r2,'G')
-for g in ['SP','Key Account','Leste','Sul','NE','CENO']:
+for g in ['SP','Key Account','Leste','Sul','NE','CENO','Food Brasil']:
     out['atual'][g]=unit(v[v.G==g],r2[r2.G==g],'Equipe - CARTEIRA'); print(g)
 out['nova']['Total']=unit(v,r2,'Rd')
 for u in ['SPC','NONE','SPI','Rio de Janeiro','Sul','Centro Oeste + MG','Food Service']:

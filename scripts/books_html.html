@@ -1,0 +1,13 @@
+<style>#tab-books .bk{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:16px}#tab-books .bc{background:var(--card);border:1px solid var(--line);border-radius:10px;padding:16px 18px;display:flex;flex-direction:column;gap:6px}#tab-books .bc h3{font-size:19px;font-weight:600}#tab-books .bc .st{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:6px 12px;margin:6px 0 4px;font-size:14px}#tab-books .bc .st b{display:block;font-size:18px}#tab-books .bc .st span{color:var(--mut);font-size:12.5px}#tab-books .bc .dl{margin-top:auto;display:inline-flex;justify-content:center;align-items:center;min-height:44px;padding:8px 16px;border-radius:6px;background:#c1121f;color:#fff;font:600 15px Inter,sans-serif;text-decoration:none;border:0;cursor:pointer}#tab-books .bc .dl.sec{background:#003049}#tab-books .bc .dl:focus-visible{outline:3px solid var(--steel);outline-offset:2px}#tab-books .bc .dl[aria-busy=true]{opacity:.6;cursor:wait}#tab-books h2{font-size:22px;margin:26px 0 12px}#tab-books .bk.k2{grid-template-columns:repeat(2,minmax(0,1fr))}@media(max-width:1100px){#tab-books .bk{grid-template-columns:repeat(2,minmax(0,1fr))}}@media(max-width:640px){#tab-books .bk,#tab-books .bk.k2{grid-template-columns:minmax(0,1fr)}}</style>
+<main role="tabpanel" id="tab-books" aria-labelledby="t-books" hidden>
+<header class="band top"><div class="wrap">
+<h1>Books em PowerPoint</h1>
+<p>Baixe o book de cada regional da estrutura nova ou de cada gerência da estrutura atual, com tudo o que está neste painel: antes e depois da mudança, canais, produtividade, principais clientes, DNA Distribuidor e pontos de atenção. Os books completos reúnem as sete unidades, incluindo Food Service na estrutura nova e Food Brasil na atual, com a visão geral e as decisões para a diretoria.</p>
+<p id="b-msg" role="status" style="min-height:1.4em"></p>
+</div></header>
+<section class="band"><div class="wrap">
+<h2>Books completos</h2><div class="bk k2" id="b-full"></div>
+<h2>Um book por regional: estrutura nova</h2><div class="bk" id="b-reg"></div>
+<h2>Um book por gerência: estrutura atual</h2><div class="bk" id="b-ger"></div>
+</div></section>
+</main>

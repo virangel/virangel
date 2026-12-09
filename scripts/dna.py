@@ -1,11 +1,11 @@
 import pandas as pd, numpy as np, json
 v=pd.read_pickle('data/vm.pkl')
 v['Cliente']=v['Grp Cliente'].where(v['Grp Cliente']!='-',v['Nome Fantasia'])
-RS={'Regional Rio de Janeiro':'Rio de Janeiro','Regional Sul':'Sul','Regional SPC':'SPC','Regional SPI':'SPI','Regional Centro Oeste + MG':'Centro Oeste + MG','Regional NONE':'NONE'}
-GN={'GERENTE LESTE':'Leste','GERENTE SUL':'Sul','GERENTE SP':'SP','GERENTE KEY ACCOUNT':'Key Account','GERENTE CENO':'CENO','GERENTE NE':'NE'}
-v['R']=v.Regional.map(RS).fillna(v.Regional); v['G']=v['Gerente - CARTEIRA'].map(GN).fillna(v['Gerente - CARTEIRA']); v['E']=v['Equipe - CARTEIRA']
+RS={'Regional Rio de Janeiro':'Rio de Janeiro','Regional Sul':'Sul','Regional SPC':'SPC','Regional SPI':'SPI','Regional Centro Oeste + MG':'Centro Oeste + MG','Regional NONE':'NONE','Food Service':'Food Service'}
+GN={'GERENTE LESTE':'Leste','GERENTE SUL':'Sul','GERENTE SP':'SP','GERENTE KEY ACCOUNT':'Key Account','GERENTE CENO':'CENO','GERENTE NE':'NE','GERENTE FOOD BRASIL':'Food Brasil'}
+v['R']=v.RegT.map(RS).fillna(v.RegT); v=v.drop(columns=['dna']); v['G']=v['Gerente - CARTEIRA'].map(GN).fillna(v['Gerente - CARTEIRA']); v['E']=v['Equipe - CARTEIRA']
 v['food']=v.Segmento.eq('FOOD')
-ind=v[v.Canal.eq('INDIRETO')].copy()
+ind=v[v.Canal.eq('INDIRETO')&v.G.ne('Food Brasil')].copy()
 c=ind.groupby('Cliente').apply(lambda d: pd.Series(dict(
     rs=d['R$'].sum(), t=d.Peso.sum()/1000, mc=d.MC.sum(),
     frs=d.loc[d.food,'R$'].sum(), fkg=d.loc[d.food,'Peso'].sum()/1000,
@@ -17,7 +17,7 @@ c['dna']=np.where(c.sfr>=0.8,'DNA Food','DNA Varejo')
 c['dnak']=np.where(c.sfk>=0.8,'DNA Food','DNA Varejo')
 ind=ind.merge(c[['Cliente','dna']],on='Cliente')
 v=v.merge(c[['Cliente','dna']],on='Cliente',how='left')
-v.loc[~v.Canal.eq('INDIRETO'),'dna']=None
+v.loc[~v.Canal.eq('INDIRETO')|v.G.eq('Food Brasil'),'dna']=None
 v['Rd']=np.where(v.dna.eq('DNA Food'),'Food Service',v.R)
 def ag(d): return dict(t=d.Peso.sum()/1000,rs=d['R$'].sum(),mc=d.MC.sum(),pdv=int(d['Código'].nunique()),cli=int(d.Cliente.nunique()))
 R6=['SPC','NONE','SPI','Rio de Janeiro','Sul','Centro Oeste + MG']
@@ -45,7 +45,7 @@ out['FS']=dict(tot=ag(fs),porR=[dict(u=k,**ag(d)) for k,d in fs.groupby('R')],po
 out['FS']['linhas']=sorted(out['FS']['linhas'],key=lambda x:-x['t'])[:8]
 # matriz gerência atual x destino (6 regionais + FS)
 D7=R6+['Food Service']
-out['mat']={g:{r:dict(t=float(d.Peso.sum()/1000),mc=float(d.MC.sum()),rs=float(d['R$'].sum())) for r,d in v[v.G==g].groupby('Rd')} for g in G6}
+out['mat']={g:{r:dict(t=float(d.Peso.sum()/1000),mc=float(d.MC.sum()),rs=float(d['R$'].sum())) for r,d in v[v.G==g].groupby('Rd')} for g in G6+['Food Brasil']}
 out['dep']=[dict(u=r,**ag(v[v.Rd==r])) for r in D7]
 cl=c.sort_values('t',ascending=False)
 out['cli']=[[r.Cliente,r.sub,r.R,r.G,r.ufs,round(r.t,2),round(r.rs,0),round(r.mc,0),int(r.pdv),round(r.sfr,4),round(r.sfk,4),r.dna] for r in cl.itertuples() if abs(r.t)>=0.05 or abs(r.rs)>=1000]

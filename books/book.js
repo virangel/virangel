@@ -11,15 +11,17 @@ fs.mkdirSync(path.join(OUT, 'gerencias'), { recursive: true });
 
 const THEME = {
   name: 'Painel Comercial',
-  headFontFace: 'Cambria',
-  bodyFontFace: 'Calibri',
+  headFontFace: 'Montserrat',
+  bodyFontFace: 'Arial',
   colors: {
-    dk1: '1F2A36', lt1: 'FFFFFF', dk2: '003049', lt2: 'FDF0D5',
-    accent1: '003049', accent2: 'C1121F', accent3: '669BBC', accent4: '780000',
-    accent5: 'FDF0D5', accent6: '9FB8C8', hlink: '669BBC', folHlink: '780000',
+    dk1: '2B1A1A', lt1: 'FFFFFF', dk2: '7C2529', lt2: 'F9F1E4',
+    accent1: '7C2529', accent2: 'CE0E2D', accent3: 'CE965F', accent4: '5E0615',
+    accent5: 'F9F1E4', accent6: 'FF7752', hlink: 'A5452B', folHlink: '5E0615',
   },
 };
-const H = { navy: '003049', red: 'C1121F', steel: '669BBC', wine: '780000', cream: 'FDF0D5', grid: 'E3E8EC', ink: '1F2A36', mute: '6B7785', soft: 'F4F7F9' };
+// paleta do template institucional Catupiry
+const H = { navy: '7C2529', red: 'CE0E2D', steel: 'A5452B', gold: 'CE965F', wine: '5E0615', cream: 'F9F1E4', grid: 'EADFD3', ink: '2B1A1A', mute: '7D6B63', soft: 'FBF6EF' };
+const IMG = n => path.join(__dirname, 'tplimg', n);
 
 // ---------- formatação pt-BR ----------
 const nf = (v, d = 0) => new Intl.NumberFormat('pt-BR', { minimumFractionDigits: d, maximumFractionDigits: d }).format(v);
@@ -60,33 +62,35 @@ function novo(titulo) {
   p.theme = { headFontFace: THEME.headFontFace, bodyFontFace: THEME.bodyFontFace };
   p.title = titulo; p.author = 'Diretoria Comercial'; p.subject = 'Estrutura comercial por regional';
   const C = p.SchemeColor;
-  const rodape = { text: { text: 'Painel Comercial  |  Base jan a nov/2026  |  Uso interno', options: { x: 0.6, y: 7.05, w: 8, h: 0.3, fontSize: 9, color: C.accent3, fontFace: 'Calibri' } } };
+  const rodape = { text: { text: 'Painel Comercial  |  Base jan a nov/2026  |  Uso interno', options: { x: 0.6, y: 7.05, w: 8, h: 0.3, fontSize: 9, color: H.mute, fontFace: 'Arial' } } };
   p.defineSlideMaster({
-    title: 'CAPA', background: { color: H.navy },
+    title: 'CAPA', background: { path: IMG('capa.jpg') },
     objects: [
-      { placeholder: { options: { name: 'title', type: 'title', x: 0.8, y: 2.3, w: 11.5, h: 1.6, fontSize: 44, bold: true, color: C.background1, fontFace: 'Cambria', valign: 'bottom', align: 'left', margin: 0 }, text: 'Título' } },
-      { placeholder: { options: { name: 'body', type: 'body', x: 0.8, y: 4.05, w: 11.5, h: 1.0, fontSize: 20, color: C.background2, fontFace: 'Calibri', valign: 'top', align: 'left', margin: 0 }, text: 'Subtítulo' } },
+      { placeholder: { options: { name: 'title', type: 'title', x: 0.8, y: 3.05, w: 7.4, h: 1.45, fontSize: 34, bold: true, color: C.background1, fontFace: 'Montserrat', valign: 'bottom', align: 'left', margin: 0 }, text: 'Título' } },
+      { placeholder: { options: { name: 'body', type: 'body', x: 0.8, y: 4.6, w: 7.4, h: 0.85, fontSize: 15, color: C.background2, fontFace: 'Arial', valign: 'top', align: 'left', margin: 0 }, text: 'Subtítulo' } },
     ],
   });
   p.defineSlideMaster({
-    title: 'SECAO', background: { color: H.navy },
+    title: 'SECAO', background: { path: IMG('secao.jpg') },
     objects: [
-      { placeholder: { options: { name: 'title', type: 'title', x: 0.8, y: 0.9, w: 11.7, h: 1.1, fontSize: 40, bold: true, color: C.background1, fontFace: 'Cambria', valign: 'bottom', align: 'left', margin: 0 }, text: 'Seção' } },
-      { placeholder: { options: { name: 'body', type: 'body', x: 0.8, y: 2.05, w: 11.7, h: 0.6, fontSize: 18, color: C.accent3, fontFace: 'Calibri', valign: 'top', align: 'left', margin: 0 }, text: 'Descrição' } },
-      { text: { text: 'Painel Comercial  |  Base jan a nov/2026', options: { x: 0.8, y: 7.0, w: 8, h: 0.3, fontSize: 9, color: C.accent3, fontFace: 'Calibri' } } },
+      { placeholder: { options: { name: 'title', type: 'title', x: 0.8, y: 0.9, w: 7.5, h: 1.1, fontSize: 34, bold: true, color: C.background1, fontFace: 'Montserrat', valign: 'bottom', align: 'left', margin: 0 }, text: 'Seção' } },
+      { placeholder: { options: { name: 'body', type: 'body', x: 0.8, y: 2.05, w: 7.5, h: 0.8, fontSize: 15, color: C.accent3, fontFace: 'Arial', valign: 'top', align: 'left', margin: 0 }, text: 'Descrição' } },
+      { text: { text: 'Painel Comercial  |  Base jan a nov/2026', options: { x: 0.8, y: 7.0, w: 7, h: 0.3, fontSize: 9, color: C.accent3, fontFace: 'Arial' } } },
     ],
-    slideNumber: { x: 12.3, y: 7.0, w: 0.6, h: 0.3, fontSize: 9, color: H.steel, align: 'right' },
+    slideNumber: { x: 7.3, y: 7.0, w: 0.6, h: 0.3, fontSize: 9, color: H.gold, align: 'right' },
   });
   p.defineSlideMaster({
     title: 'CONTEUDO', background: { color: 'FFFFFF' },
     margin: [0.5, 0.5, 0.7, 0.5],
     objects: [
-      { placeholder: { options: { name: 'kicker', type: 'body', x: 0.6, y: 0.3, w: 12.1, h: 0.32, fontSize: 11, bold: true, color: C.accent2, fontFace: 'Calibri', margin: 0, charSpacing: 1, align: 'left' }, text: 'Contexto' } },
-      { placeholder: { options: { name: 'title', type: 'title', x: 0.6, y: 0.62, w: 12.1, h: 0.85, fontSize: 24, bold: true, color: C.accent1, fontFace: 'Cambria', valign: 'top', align: 'left', margin: 0 }, text: 'Título' } },
+      { placeholder: { options: { name: 'kicker', type: 'body', x: 0.6, y: 0.3, w: 11.5, h: 0.32, fontSize: 11, bold: true, color: C.accent2, fontFace: 'Arial', margin: 0, charSpacing: 1, align: 'left' }, text: 'Contexto' } },
+      { placeholder: { options: { name: 'title', type: 'title', x: 0.6, y: 0.62, w: 11.5, h: 0.85, fontSize: 22, bold: true, color: C.accent1, fontFace: 'Montserrat', valign: 'top', align: 'left', margin: 0 }, text: 'Título' } },
       rodape,
+      { image: { path: IMG('logo.png'), x: 12.3, y: 0.12, w: 0.75, h: 0.75 } },
     ],
-    slideNumber: { x: 12.3, y: 7.05, w: 0.6, h: 0.3, fontSize: 9, color: H.steel, align: 'right' },
+    slideNumber: { x: 12.3, y: 7.05, w: 0.6, h: 0.3, fontSize: 9, color: H.mute, align: 'right' },
   });
+  p.defineSlideMaster({ title: 'FIM', background: { path: IMG('fim.jpg') }, objects: [] });
   return p;
 }
 
@@ -101,7 +105,7 @@ function conteudo(p, secao, kicker, titulo) {
 function card(p, s, x, y, w, h, valor, rotulo, nota, opt = {}) {
   const C = p.SchemeColor;
   s.addShape(p.ShapeType.roundRect, { x, y, w, h, rectRadius: 0.08, fill: { color: opt.dark ? C.accent1 : C.background2 }, line: { color: opt.dark ? C.accent1 : C.background2 }, objectName: 'cartao ' + rotulo });
-  s.addText(valor, { x: x + 0.2, y: y + 0.12, w: w - 0.4, h: h * 0.48, fontSize: opt.size || 26, bold: true, fontFace: 'Cambria', color: opt.dark ? C.background1 : C.accent1, valign: 'bottom', margin: 0, isTextBox: true, fit: 'shrink' });
+  s.addText(valor, { x: x + 0.2, y: y + 0.12, w: w - 0.4, h: h * 0.48, fontSize: opt.size || 26, bold: true, fontFace: 'Montserrat', color: opt.dark ? C.background1 : C.accent1, valign: 'bottom', margin: 0, isTextBox: true, fit: 'shrink' });
   s.addText(rotulo, { x: x + 0.2, y: y + h * 0.56, w: w - 0.4, h: 0.3, fontSize: 11, bold: true, color: opt.dark ? C.background2 : C.text1, margin: 0, isTextBox: true });
   if (nota) s.addText(nota, { x: x + 0.2, y: y + h * 0.56 + 0.28, w: w - 0.4, h: h - h * 0.56 - 0.32, fontSize: 10, color: opt.dark ? C.accent3 : H.mute, valign: 'top', margin: 0, isTextBox: true });
 }
@@ -115,7 +119,7 @@ function tabela(p, s, head, rows, x, y, w, colW, opt = {}) {
     const o = typeof c === 'object' && c !== null && c.text !== undefined ? c : { text: String(c) };
     return { text: o.text, options: Object.assign({ fontSize: fs, color: H.ink, align: i === 0 || (opt.left || []).includes(i) ? 'left' : 'right', fill: { color: ri % 2 ? H.soft : 'FFFFFF' } }, o.options || {}) };
   }));
-  s.addTable([hdr, ...body], { x, y, w, colW, rowH: opt.rowH || 0.34, border: { type: 'solid', pt: 0.5, color: H.grid }, margin: [0.03, 0.08, 0.03, 0.08], valign: 'middle', fontFace: 'Calibri', autoPage: false });
+  s.addTable([hdr, ...body], { x, y, w, colW, rowH: opt.rowH || 0.34, border: { type: 'solid', pt: 0.5, color: H.grid }, margin: [0.03, 0.08, 0.03, 0.08], valign: 'middle', fontFace: 'Arial', autoPage: false });
 }
 
 function barras(p, s, labels, vals, x, y, w, h, opt = {}) {
@@ -133,16 +137,16 @@ function barras(p, s, labels, vals, x, y, w, h, opt = {}) {
 // ---------- slides comuns ----------
 function capa(p, titulo, sub, secao) {
   const s = p.addSlide({ masterName: 'CAPA', sectionTitle: secao });
-  s.addText('PAINEL COMERCIAL  |  ESTRUTURA DE REGIONAIS E CANAIS', { x: 0.8, y: 1.55, w: 11.5, h: 0.4, fontSize: 13, bold: true, color: H.steel, charSpacing: 2, margin: 0, isTextBox: true });
+  s.addText('PAINEL COMERCIAL  |  ESTRUTURA DE REGIONAIS E CANAIS', { x: 0.8, y: 2.7, w: 7.4, h: 0.35, fontSize: 11, bold: true, color: H.gold, charSpacing: 2, margin: 0, isTextBox: true });
   s.addText(titulo, { placeholder: 'title' });
   s.addText(sub, { placeholder: 'body' });
   const C = p.SchemeColor;
   [[fT(TOT.t), 'volume no período'], [fMi(TOT.rs), 'receita líquida'], [fP(TOT_MC), 'margem de contribuição'], [fK(TOT_KG), 'margem por quilo']].forEach((k, i) => {
-    const x = 0.8 + i * 2.95;
-    s.addText(k[0], { x, y: 5.45, w: 2.8, h: 0.5, fontSize: 22, bold: true, fontFace: 'Cambria', color: C.background1, margin: 0, isTextBox: true });
-    s.addText(k[1], { x, y: 5.95, w: 2.8, h: 0.3, fontSize: 11, color: C.accent3, margin: 0, isTextBox: true });
+    const x = 0.8 + i * 1.9;
+    s.addText(k[0], { x, y: 5.5, w: 1.8, h: 0.45, fit: 'shrink', fontSize: 16, bold: true, fontFace: 'Montserrat', color: C.background1, margin: 0, isTextBox: true });
+    s.addText(k[1], { x, y: 5.95, w: 1.8, h: 0.3, fontSize: 10, color: C.accent3, margin: 0, isTextBox: true });
   });
-  s.addText('Base: vendas de janeiro a novembro de 2026  |  Margem: resultados por gerência, outubro de 2026', { x: 0.8, y: 6.75, w: 11.5, h: 0.3, fontSize: 10, color: H.steel, margin: 0, isTextBox: true });
+  s.addText('Base: vendas de janeiro a novembro de 2026  |  Margem: resultados por gerência, outubro de 2026', { x: 0.8, y: 6.75, w: 7.4, h: 0.45, fontSize: 9, color: H.gold, margin: 0, isTextBox: true });
 }
 
 function sumario(p, secao) {
@@ -157,7 +161,7 @@ function sumario(p, secao) {
   itens.forEach((it, i) => {
     const y = 1.75 + i * 1.25;
     s.addShape(p.ShapeType.ellipse, { x: 0.6, y: y + 0.05, w: 0.6, h: 0.6, fill: { color: i === 2 ? H.red : H.navy }, line: { color: i === 2 ? H.red : H.navy }, objectName: 'marcador ' + (i + 1) });
-    s.addText(String(i + 1), { x: 0.6, y: y + 0.05, w: 0.6, h: 0.6, align: 'center', valign: 'middle', fontSize: 18, bold: true, color: 'FFFFFF', fontFace: 'Cambria', margin: 0, isTextBox: true });
+    s.addText(String(i + 1), { x: 0.6, y: y + 0.05, w: 0.6, h: 0.6, align: 'center', valign: 'middle', fontSize: 18, bold: true, color: 'FFFFFF', fontFace: 'Montserrat', margin: 0, isTextBox: true });
     s.addText(it[0], { x: 1.45, y, w: 3.0, h: 0.7, fontSize: 15, bold: true, color: H.navy, valign: 'middle', margin: 0, isTextBox: true });
     s.addText(it[1], { x: 4.5, y, w: 8.2, h: 0.95, fontSize: 14, color: H.ink, valign: 'middle', margin: 0, isTextBox: true });
   });
@@ -191,7 +195,7 @@ function organograma(p, secao, tipo) {
     s.addShape(p.ShapeType.line, { x: x + w / 2, y: 2.45, w: 0, h: 0.2, line: { color: H.steel, width: 1.25 } });
     s.addShape(p.ShapeType.roundRect, { x, y: 2.65, w, h: 1.25, rectRadius: 0.08, fill: { color: H.cream }, line: { color: H.navy, width: 1 }, objectName: 'unidade ' + k });
     s.addText([
-      { text: nova ? k : k, options: { bold: true, fontSize: 13, color: H.navy, breakLine: true, fontFace: 'Cambria' } },
+      { text: nova ? k : k, options: { bold: true, fontSize: 13, color: H.navy, breakLine: true, fontFace: 'Montserrat' } },
       { text: fT(u.t), options: { bold: true, fontSize: 12, color: H.ink, breakLine: true } },
       { text: `${fP(pmc(u))}  |  ${fK(rkg(u))}`, options: { fontSize: 9.5, color: H.mute, breakLine: true } },
       { text: `${nf(u.pdv)} PDVs  |  ${nf(u.cli)} clientes`, options: { fontSize: 9.5, color: H.mute } },
@@ -199,7 +203,7 @@ function organograma(p, secao, tipo) {
     // canais
     const cs = u.canais.slice().sort((a, b) => b.t - a.t);
     const rows = cs.slice(0, 7).map(c => [{ text: clean(c.CanalNovo).replace('Key Accounts Nacionais', 'KA Nacionais').replace('Cash & Carry', 'C&C'), options: { fontSize: 9 } }, { text: nf(c.t), options: { fontSize: 9 } }]);
-    s.addTable(rows, { x, y: 4.05, w, colW: [1.38, 0.6], rowH: 0.27, fontFace: 'Calibri', color: H.ink, border: { type: 'solid', pt: 0.5, color: H.grid }, margin: [0.02, 0.05, 0.02, 0.05], valign: 'middle', align: 'left', autoPage: false });
+    s.addTable(rows, { x, y: 4.05, w, colW: [1.38, 0.6], rowH: 0.27, fontFace: 'Arial', color: H.ink, border: { type: 'solid', pt: 0.5, color: H.grid }, margin: [0.02, 0.05, 0.02, 0.05], valign: 'middle', align: 'left', autoPage: false });
   });
   s.addText(nova ? 'Volume em toneladas por canal, do maior para o menor. C&C: Cash & Carry; KA: Key Accounts.' : 'Volume em toneladas por canal, classificado no mesmo critério de canais da proposta. C&C: Cash & Carry; KA: Key Accounts.', { x: 0.6, y: 6.55, w: 12.1, h: 0.3, fontSize: 9.5, italic: true, color: H.mute, margin: 0, isTextBox: true });
 }
@@ -208,7 +212,7 @@ function matriz(p, secao) {
   const s = conteudo(p, secao, 'Migração de volume', 'Leste, Sul e NE migram quase inteiras; SP e Key Account se dividem entre SPC e SPI');
   const head = ['Gerência atual \\ Regional nova', ...RK.map(k => k.replace('Centro Oeste + MG', 'CO + MG')), 'Total'];
   const max = Math.max(...GK.flatMap(g => RK.map(r => (MAT[g][r] || {}).t || 0)));
-  const shade = v => { const a = v / max; if (a > 0.6) return [H.navy, 'FFFFFF']; if (a > 0.25) return [H.steel, 'FFFFFF']; if (a > 0.05) return ['D6E3EC', H.ink]; return ['FFFFFF', H.mute]; };
+  const shade = v => { const a = v / max; if (a > 0.6) return [H.navy, 'FFFFFF']; if (a > 0.25) return [H.steel, 'FFFFFF']; if (a > 0.05) return ['F1E3D0', H.ink]; return ['FFFFFF', H.mute]; };
   const rows = GK.map(g => [{ text: NOME_G(g), options: { bold: true } }, ...RK.map(r => { const v = (MAT[g][r] || {}).t || 0; const [f, c] = shade(v); return { text: v >= 0.5 ? nf(v) : '', options: { fill: { color: f }, color: c, align: 'center', bold: v / max > 0.25 } }; }), { text: nf(D.G[g].t), options: { bold: true } }]);
   rows.push([{ text: 'Total', options: { bold: true } }, ...RK.map(r => ({ text: nf(D.R[r].t), options: { bold: true, align: 'center' } })), { text: nf(TOT.t), options: { bold: true } }]);
   tabela(p, s, head, rows, 0.6, 1.75, 12.1, [2.6, 1.3, 1.3, 1.3, 1.3, 1.3, 1.3, 1.7], { fs: 12, rowH: 0.48 });
@@ -232,13 +236,13 @@ function divisor(p, secao, nome, sub, u) {
   s.addText(sub + '  |  UFs: ' + u.ufs.join(', '), { placeholder: 'body' });
   const k = [[fT(u.t), 'volume', fP(u.t / TOT.t) + ' do total'], [fMi(u.rs), 'receita', fP(u.rs / TOT.rs) + ' do total'], [fP(pmc(u)), 'margem de contribuição', 'empresa: ' + fP(TOT_MC)], [fK(rkg(u)), 'margem por quilo', 'empresa: ' + fK(TOT_KG)], [nf(u.pdv), 'PDVs ativos', nf(u.cli) + ' clientes']];
   k.forEach((c, i) => {
-    const x = 0.8 + i * 2.4;
-    s.addText(c[0], { x, y: 3.4, w: 2.3, h: 0.7, fontSize: 26, bold: true, fontFace: 'Cambria', color: 'FFFFFF', margin: 0, isTextBox: true, fit: 'shrink' });
-    s.addText(c[1], { x, y: 4.1, w: 2.3, h: 0.3, fontSize: 12, bold: true, color: H.cream, margin: 0, isTextBox: true });
-    s.addText(c[2], { x, y: 4.4, w: 2.3, h: 0.3, fontSize: 11, color: H.steel, margin: 0, isTextBox: true });
+    const x = 0.8 + (i % 3) * 2.5, y = i < 3 ? 3.1 : 4.45;
+    s.addText(c[0], { x, y, w: 2.35, h: 0.6, fontSize: 22, bold: true, fontFace: 'Montserrat', color: 'FFFFFF', margin: 0, isTextBox: true, fit: 'shrink' });
+    s.addText(c[1], { x, y: y + 0.6, w: 2.35, h: 0.3, fontSize: 12, bold: true, color: H.cream, margin: 0, isTextBox: true });
+    s.addText(c[2], { x, y: y + 0.88, w: 2.35, h: 0.3, fontSize: 10, color: H.gold, margin: 0, isTextBox: true });
   });
   const flag = pmc(u) < TOT_MC;
-  s.addText((flag ? 'Margem abaixo da média da empresa. ' : 'Margem acima da média da empresa. ') + `Concentração: os 10 maiores clientes somam ${fP(u.top10share, 0)} do volume.`, { x: 0.8, y: 5.4, w: 11.7, h: 0.5, fontSize: 14, italic: true, color: flag ? 'F2A7AD' : H.cream, margin: 0, isTextBox: true });
+  s.addText((flag ? 'Margem abaixo da média da empresa. ' : 'Margem acima da média da empresa. ') + `Concentração: os 10 maiores clientes somam ${fP(u.top10share, 0)} do volume.`, { x: 0.8, y: 5.85, w: 7.4, h: 0.7, fontSize: 12, italic: true, color: flag ? 'F6C9B8' : H.cream, margin: 0, isTextBox: true });
 }
 
 function canais(p, secao, nome, u) {
@@ -336,7 +340,7 @@ function atencao(p, secao, nome, u, extra) {
     s.addShape(p.ShapeType.roundRect, { x, y: 1.75, w, h: 4.0, rectRadius: 0.08, fill: { color: pt[2] ? 'FBE9EA' : H.cream }, line: { color: pt[2] ? 'FBE9EA' : H.cream }, objectName: 'ponto ' + pt[0] });
     s.addShape(p.ShapeType.ellipse, { x: x + 0.3, y: 2.05, w: 0.55, h: 0.55, fill: { color: pt[2] ? H.red : H.navy }, line: { color: pt[2] ? H.red : H.navy }, objectName: 'icone ' + pt[0] });
     s.addText(pt[2] ? '!' : '✓', { x: x + 0.3, y: 2.05, w: 0.55, h: 0.55, align: 'center', valign: 'middle', fontSize: 18, bold: true, color: 'FFFFFF', margin: 0, isTextBox: true });
-    s.addText(pt[0], { x: x + 0.3, y: 2.8, w: w - 0.6, h: 0.45, fontSize: 17, bold: true, fontFace: 'Cambria', color: pt[2] ? H.wine : H.navy, margin: 0, isTextBox: true });
+    s.addText(pt[0], { x: x + 0.3, y: 2.8, w: w - 0.6, h: 0.45, fontSize: 17, bold: true, fontFace: 'Montserrat', color: pt[2] ? H.wine : H.navy, margin: 0, isTextBox: true });
     s.addText(pt[1], { x: x + 0.3, y: 3.3, w: w - 0.6, h: 2.4, fontSize: 14, color: H.ink, valign: 'top', margin: 0, isTextBox: true });
   });
 }
@@ -360,7 +364,7 @@ function premissas(p, secao) {
     'Validar com Food Service a absorção dos clientes DNA Food e revisar caso a caso a fronteira de 60% a 80%.',
   ];
   const bloco = (x, tit, arr, cor) => {
-    s.addText(tit, { x, y: 1.7, w: 5.85, h: 0.4, fontSize: 16, bold: true, fontFace: 'Cambria', color: cor, margin: 0, isTextBox: true });
+    s.addText(tit, { x, y: 1.7, w: 5.85, h: 0.4, fontSize: 16, bold: true, fontFace: 'Montserrat', color: cor, margin: 0, isTextBox: true });
     s.addText(arr.map((t, i) => ({ text: t, options: { bullet: tit.startsWith('Próximos') ? { type: 'number' } : true, breakLine: i < arr.length - 1, paraSpaceAfter: 8 } })), { x, y: 2.2, w: 5.85, h: 4.5, fontSize: 12.5, color: H.ink, valign: 'top', margin: 0, isTextBox: true });
   };
   bloco(0.6, 'Premissas', prem, H.navy);
@@ -371,6 +375,7 @@ function encerramento(p, secao, txt) {
   const s = p.addSlide({ masterName: 'CAPA', sectionTitle: secao });
   s.addText('Decisões para a diretoria', { placeholder: 'title' });
   s.addText(txt, { placeholder: 'body' });
+  p.addSlide({ masterName: 'FIM', sectionTitle: secao });
 }
 
 // ---------- seções por unidade ----------
@@ -384,7 +389,7 @@ function dnaUnidade(p, sec, nome, x, filtro) {
   const L = DX.cli.filter(filtro).filter(c => c[11] === 'DNA Food').slice(0, 8);
   const B = DX.cli.filter(filtro).filter(c => c[11] === 'DNA Varejo' && c[9] >= 0.6).slice(0, 8);
   const tb = (arr, tit, xx) => {
-    s.addText(tit, { x: xx, y: 3.4, w: 5.9, h: 0.35, fontSize: 13, bold: true, fontFace: 'Cambria', color: H.navy, margin: 0, isTextBox: true });
+    s.addText(tit, { x: xx, y: 3.4, w: 5.9, h: 0.35, fontSize: 13, bold: true, fontFace: 'Montserrat', color: H.navy, margin: 0, isTextBox: true });
     if (!arr.length) { s.addText('Nenhum cliente nesta condição.', { x: xx, y: 3.85, w: 5.9, h: 0.4, fontSize: 11, italic: true, color: H.mute, margin: 0, isTextBox: true }); return; }
     tabela(p, s, ['Cliente', 'Subcanal', 'Volume do grupo (t)', 'R$/kg', '% Food'], arr.map(c => [clean(c[0]), { text: c[1].charAt(0) + c[1].slice(1).toLowerCase(), options: { align: 'left' } }, nf(c[5]), nf(c[5] ? c[7] / (c[5] * 1000) : 0, 2), fP(c[9], 0)]), xx, 3.8, 5.9, [2.25, 1.4, 0.95, 0.6, 0.65], { fs: 10, rowH: 0.32, left: [1] });
   };
@@ -434,10 +439,10 @@ function secaoDNA(p) {
   s0.addText('DNA Distribuidor', { placeholder: 'title' });
   s0.addText('Indiretos com 80% ou mais do faturamento em Food vão para Food Service; os demais ficam na regional', { placeholder: 'body' });
   [[fT(I.t), 'indiretos', nf(I.cli) + ' clientes'], [fT(F.t), 'DNA Food', nf(F.cli) + ' clientes, vão para FS'], [fP(pmc(F)), 'margem DNA Food', fK(rkg(F))], [fT(V.t), 'DNA Varejo', nf(V.cli) + ' clientes, ficam'], [fP(pmc(V)), 'margem DNA Varejo', fK(rkg(V))]].forEach((c, i) => {
-    const x = 0.8 + i * 2.4;
-    s0.addText(c[0], { x, y: 3.4, w: 2.3, h: 0.7, fontSize: 26, bold: true, fontFace: 'Cambria', color: 'FFFFFF', margin: 0, isTextBox: true, fit: 'shrink' });
-    s0.addText(c[1], { x, y: 4.1, w: 2.3, h: 0.3, fontSize: 12, bold: true, color: H.cream, margin: 0, isTextBox: true });
-    s0.addText(c[2], { x, y: 4.4, w: 2.3, h: 0.3, fontSize: 11, color: H.steel, margin: 0, isTextBox: true });
+    const x = 0.8 + (i % 3) * 2.5, y = i < 3 ? 3.1 : 4.45;
+    s0.addText(c[0], { x, y, w: 2.35, h: 0.6, fontSize: 22, bold: true, fontFace: 'Montserrat', color: 'FFFFFF', margin: 0, isTextBox: true, fit: 'shrink' });
+    s0.addText(c[1], { x, y: y + 0.6, w: 2.35, h: 0.3, fontSize: 12, bold: true, color: H.cream, margin: 0, isTextBox: true });
+    s0.addText(c[2], { x, y: y + 0.88, w: 2.35, h: 0.3, fontSize: 10, color: H.gold, margin: 0, isTextBox: true });
   });
 
   // 1. classificação
@@ -448,7 +453,7 @@ function secaoDNA(p) {
     catAxisLabelFontSize: 10, catAxisLabelColor: H.ink, catAxisLabelFontFace: '+mn-lt', valAxisHidden: true, valGridLine: { style: 'none' }, catGridLine: { style: 'none' },
     showLegend: false, showTitle: true, title: 'Volume dos indiretos por faixa de faturamento em Food (t)', titleFontSize: 12, titleColor: H.navy, titleFontFace: '+mj-lt', objectName: 'faixas de food',
   });
-  s.addText('Azul escuro: DNA Varejo. Azul claro: DNA Varejo na fronteira (60% a 80%). Vermelho: DNA Food.', { x: 0.6, y: 6.3, w: 6.3, h: 0.3, fontSize: 9.5, italic: true, color: H.mute, margin: 0, isTextBox: true });
+  s.addText('Vinho: DNA Varejo. Terracota: DNA Varejo na fronteira (60% a 80%). Vermelho: DNA Food.', { x: 0.6, y: 6.3, w: 6.3, h: 0.3, fontSize: 9.5, italic: true, color: H.mute, margin: 0, isTextBox: true });
   const subs = [...new Set(DX.sub.map(x => x.sub))];
   const gs = (sb, k) => DX.sub.find(x => x.sub === sb && x.dna === k) || { t: 0, cli: 0 };
   const rows = subs.map(sb => { const a = gs(sb, 'DNA Food'), b = gs(sb, 'DNA Varejo'); return [{ text: sb.charAt(0) + sb.slice(1).toLowerCase(), options: { bold: true } }, nf(a.t), nf(a.cli), nf(b.t), nf(b.cli), fP(a.t / (a.t + b.t), 0)]; });
@@ -475,7 +480,7 @@ function secaoDNA(p) {
   const D7 = ['SPC', 'NONE', 'SPI', 'Rio de Janeiro', 'Sul', 'Centro Oeste + MG', 'Food Service'];
   const G6 = Object.keys(DX.mat);
   const mx = Math.max(...G6.flatMap(g => D7.map(r => (DX.mat[g][r] || {}).t || 0)));
-  const sh = (v, fs) => { const a = v / mx; if (v < 0.5) return ['FFFFFF', H.mute]; if (fs) return a > 0.25 ? [H.red, 'FFFFFF'] : ['F6D3D6', H.ink]; if (a > 0.6) return [H.navy, 'FFFFFF']; if (a > 0.25) return [H.steel, 'FFFFFF']; return ['D6E3EC', H.ink]; };
+  const sh = (v, fs) => { const a = v / mx; if (v < 0.5) return ['FFFFFF', H.mute]; if (fs) return a > 0.25 ? [H.red, 'FFFFFF'] : ['F6D3D6', H.ink]; if (a > 0.6) return [H.navy, 'FFFFFF']; if (a > 0.25) return [H.steel, 'FFFFFF']; return ['F1E3D0', H.ink]; };
   const mr = G6.map(g => { let tt = 0; return [{ text: NOME_G(g), options: { bold: true } }, ...D7.map(r => { const v = (DX.mat[g][r] || {}).t || 0; tt += v; const [f, c] = sh(v, r === 'Food Service'); return { text: v >= 0.5 ? nf(v) : '', options: { fill: { color: f }, color: c, align: 'center' } }; }), { text: nf(tt), options: { bold: true } }]; });
   mr.push([{ text: 'Total depois', options: { bold: true } }, ...DX.dep.map(d => ({ text: nf(d.t), options: { bold: true, align: 'center' } })), { text: nf(TOT.t), options: { bold: true } }]);
   mr.push([{ text: '% MC depois', options: { bold: true } }, ...DX.dep.map(d => ({ text: fP(pmc(d)), options: { align: 'center', color: pmc(d) < TOT_MC ? H.red : H.ink } })), fP(TOT_MC)]);
@@ -507,7 +512,7 @@ function secaoDNA(p) {
     s.addShape(p.ShapeType.roundRect, { x, y: 1.75, w, h: 4.0, rectRadius: 0.08, fill: { color: pt[2] ? 'FBE9EA' : H.cream }, line: { color: pt[2] ? 'FBE9EA' : H.cream }, objectName: 'ponto dna ' + i });
     s.addShape(p.ShapeType.ellipse, { x: x + 0.3, y: 2.05, w: 0.55, h: 0.55, fill: { color: pt[2] ? H.red : H.navy }, line: { color: pt[2] ? H.red : H.navy }, objectName: 'icone dna ' + i });
     s.addText('!', { x: x + 0.3, y: 2.05, w: 0.55, h: 0.55, align: 'center', valign: 'middle', fontSize: 18, bold: true, color: 'FFFFFF', margin: 0, isTextBox: true });
-    s.addText(pt[0], { x: x + 0.3, y: 2.8, w: w - 0.6, h: 0.45, fontSize: 17, bold: true, fontFace: 'Cambria', color: pt[2] ? H.wine : H.navy, margin: 0, isTextBox: true });
+    s.addText(pt[0], { x: x + 0.3, y: 2.8, w: w - 0.6, h: 0.45, fontSize: 17, bold: true, fontFace: 'Montserrat', color: pt[2] ? H.wine : H.navy, margin: 0, isTextBox: true });
     s.addText(pt[1], { x: x + 0.3, y: 3.3, w: w - 0.6, h: 2.4, fontSize: 13, color: H.ink, valign: 'top', margin: 0, isTextBox: true });
   });
 }
@@ -565,6 +570,7 @@ async function main() {
     secaoRegional(p, r);
     p.addSection({ title: 'Encerramento' });
     premissas(p, 'Encerramento');
+    p.addSlide({ masterName: 'FIM', sectionTitle: 'Encerramento' });
     await salvar(p, path.join(OUT, 'regionais', slug(NOME_R[r]) + '.pptx'));
   }
   for (const g of GK) {
@@ -575,6 +581,7 @@ async function main() {
     secaoGerencia(p, g);
     p.addSection({ title: 'Encerramento' });
     premissas(p, 'Encerramento');
+    p.addSlide({ masterName: 'FIM', sectionTitle: 'Encerramento' });
     await salvar(p, path.join(OUT, 'gerencias', slug(NOME_G(g)) + '.pptx'));
   }
 }

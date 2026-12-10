@@ -13,7 +13,7 @@ const PAR = [
 const CURTO = r => r === 'Centro Oeste + MG' ? 'Centro Oeste + MG' : r;
 const NR = r => NOME_R[r];
 const pct = (a, b) => b ? a / b - 1 : 0;
-const sg = v => (v > 0 ? '+' : v < 0 ? '−' : '') ;
+const sg = v => (v > 0 ? '+' : v < 0 ? '-' : '') ;
 const fVar = (a, b) => { const d = pct(b, a); return Math.abs(d) < 0.0005 ? '0%' : sg(d) + nf(Math.abs(d) * 100, 0) + '%'; };
 const fPP = (a, b) => { const d = (b - a) * 100; return Math.abs(d) < 0.05 ? '0,0 p.p.' : sg(d) + nf(Math.abs(d), 1) + ' p.p.'; };
 const fRK = (a, b) => { const d = b - a; return Math.abs(d) < 0.005 ? 'R$ 0,00' : sg(d) + 'R$ ' + nf(Math.abs(d), 2); };
@@ -53,7 +53,7 @@ function ponte(p, s, itens, x, y, w, h) {
       const lvl = it.k === 'neg' ? it.a : it.b;
       s.addShape(p.ShapeType.line, { x: cx + bw, y: Y(lvl), w: cw - bw, h: 0, line: { color: H.mute, width: 0.75, dashType: 'dash' } });
     }
-    const val = (it.k === 'neg' ? '−' : it.k === 'pos' ? '+' : '') + nf(it.v);
+    const val = (it.k === 'neg' ? '-' : it.k === 'pos' ? '+' : '') + nf(it.v);
     s.addText(val, { x: x + i * cw, y: y1 - 0.3, w: cw, h: 0.28, align: 'center', valign: 'bottom', fontSize: it.k === 'ini' || it.k === 'fim' ? 12 : 10.5, bold: true, color: it.k === 'neg' ? H.red : H.ink, margin: 0, isTextBox: true });
     s.addText(it.lab, { x: x + i * cw + 0.02, y: base + 0.06, w: cw - 0.04, h: 0.7, align: 'center', valign: 'top', fontSize: 9, bold: it.k === 'ini' || it.k === 'fim', color: it.k === 'fim' ? H.navy : H.ink, margin: 0, isTextBox: true, fit: 'shrink' });
   });

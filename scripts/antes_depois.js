@@ -135,28 +135,43 @@ function visaoGeral(p) {
 }
 
 function organogramas(p) {
-  const s = conteudo(p, 'Abertura', 'Organograma', 'De sete gerências com recortes mistos para seis regionais territoriais e um Food Service');
-  const bloco = (keys, U, nomeF, x, y, w, rot, cor) => {
-    s.addText(rot, { x, y, w, h: 0.35, fontSize: 13, bold: true, color: cor, margin: 0, isTextBox: true });
-    const gap = 0.07, cw = (w - (keys.length - 1) * gap) / keys.length;
+  const um = (antes) => {
+    const keys = PAR.map(x => antes ? x[0] : x[1]);
+    const U = k => antes ? D.G[k] : D.R[k];
+    const s = conteudo(p, 'Abertura', antes ? 'Organograma  |  Antes' : 'Organograma  |  Depois',
+      antes ? 'Hoje: sete gerências que misturam território e tipo de cliente, com 26 equipes'
+            : 'Proposta: seis regionais territoriais com os mesmos canais e um Food Service com canais próprios');
+    const cor = antes ? H.steel : H.navy;
+    s.addText(antes ? 'ANTES  |  7 gerências' : 'DEPOIS  |  6 regionais e Food Service', { x: 0.6, y: 1.55, w: 8, h: 0.3, fontSize: 12, bold: true, color: cor, margin: 0, isTextBox: true });
+    const gap = 0.08, x0 = 0.6, W = 12.1, cw = (W - (keys.length - 1) * gap) / keys.length;
     keys.forEach((k, i) => {
-      const u = U(k), xx = x + i * (cw + gap), food = EHFOOD(k);
-      s.addShape(p.ShapeType.roundRect, { x: xx, y: y + 0.45, w: cw, h: 1.55, rectRadius: 0.06, fill: { color: food ? H.navy : H.cream }, line: { color: H.navy, width: 1 }, objectName: rot + ' ' + k });
+      const u = U(k), x = x0 + i * (cw + gap), food = EHFOOD(k);
+      const fill = food ? H.navy : H.cream;
+      s.addShape(p.ShapeType.roundRect, { x, y: 1.95, w: cw, h: 1.2, rectRadius: 0.06, fill: { color: fill }, line: { color: H.navy, width: 1 }, objectName: 'unidade ' + k });
       s.addText([
-        { text: nomeF(k), options: { bold: true, fontSize: 10, color: food ? 'FFFFFF' : H.navy, breakLine: true, fontFace: 'Montserrat' } },
-        { text: fT(u.t), options: { bold: true, fontSize: 10.5, color: food ? 'FFFFFF' : H.ink, breakLine: true } },
-        { text: fP(pmc(u)) + ' MC', options: { fontSize: 9, color: food ? H.gold : H.mute, breakLine: true } },
-        { text: fK(rkg(u)), options: { fontSize: 9, color: food ? H.gold : H.mute } },
-      ], { x: xx + 0.04, y: y + 0.5, w: cw - 0.08, h: 1.45, align: 'center', valign: 'middle', margin: 0, isTextBox: true, fit: 'shrink' });
+        { text: antes ? k : CURTO(k), options: { bold: true, fontSize: 11, color: food ? 'FFFFFF' : H.navy, breakLine: true, fontFace: 'Montserrat' } },
+        { text: fT(u.t), options: { bold: true, fontSize: 11, color: food ? 'FFFFFF' : H.ink, breakLine: true } },
+        { text: fP(pmc(u)) + ' MC  |  ' + fK(rkg(u)).replace('/kg', ''), options: { fontSize: 8.5, color: food ? H.gold : H.mute, breakLine: true } },
+        { text: nf(u.pdv) + ' PDVs', options: { fontSize: 8.5, color: food ? H.gold : H.mute } },
+      ], { x: x + 0.05, y: 1.98, w: cw - 0.1, h: 1.14, align: 'center', valign: 'middle', margin: 0, isTextBox: true, fit: 'shrink' });
+      s.addShape(p.ShapeType.line, { x: x + cw / 2, y: 3.15, w: 0, h: 0.15, line: { color: H.gold, width: 1.25 } });
+      // subcanais da unidade, do maior para o menor volume
+      const cs = u.canais.filter(c => c.t >= 1).sort((m, n) => n.t - m.t);
+      const rh = 0.3, y0 = 3.32;
+      s.addText('Subcanal', { x: x + 0.04, y: y0, w: cw - 0.6, h: 0.24, fontSize: 7.5, bold: true, color: H.mute, margin: 0, isTextBox: true });
+      s.addText('t', { x: x + cw - 0.56, y: y0, w: 0.52, h: 0.24, fontSize: 7.5, bold: true, color: H.mute, align: 'right', margin: 0, isTextBox: true });
+      cs.forEach((c, j) => {
+        const y = y0 + 0.26 + j * rh, sh = c.t / u.t;
+        s.addShape(p.ShapeType.rect, { x, y, w: cw, h: rh - 0.03, fill: { color: H.soft }, line: { color: H.soft, width: 0 }, objectName: 'linha ' + k + ' ' + c.CanalNovo });
+        s.addShape(p.ShapeType.rect, { x, y, w: Math.max(0.03, cw * sh), h: rh - 0.03, fill: { color: food ? 'E7C7B0' : 'EBD3B5' }, line: { color: H.soft, width: 0 }, objectName: 'peso ' + k + ' ' + c.CanalNovo });
+        s.addText(CANAL(c.CanalNovo), { x: x + 0.05, y, w: cw - 0.6, h: rh - 0.03, fontSize: 8, color: H.ink, valign: 'middle', margin: 0, isTextBox: true, fit: 'shrink' });
+        s.addText(nf(c.t), { x: x + cw - 0.58, y, w: 0.53, h: rh - 0.03, fontSize: 8, bold: true, color: H.ink, align: 'right', valign: 'middle', margin: 0, isTextBox: true });
+      });
     });
+    s.addText('Subcanais com pelo menos 1 t no período, do maior para o menor volume. A faixa atrás de cada linha mostra o peso do subcanal na unidade. C&C: Cash & Carry; KA: Key Accounts.', { x: 0.6, y: 6.62, w: 12.1, h: 0.3, fontSize: 9, italic: true, color: H.mute, margin: 0, isTextBox: true });
+    s.addNotes(antes ? 'Estrutura atual: volume, margem e PDVs por gerência, com os subcanais de cada uma.' : 'Estrutura proposta, com o DNA Distribuidor aplicado: volume, margem e PDVs por unidade, com os subcanais de cada uma.');
   };
-  bloco(PAR.map(x => x[0]), k => D.G[k], k => k, 0.6, 1.6, 12.1, 'ANTES  |  7 gerências, 26 equipes', H.steel);
-  bloco(PAR.map(x => x[1]), k => D.R[k], k => CURTO(k), 0.6, 4.0, 12.1, 'DEPOIS  |  6 regionais e Food Service', H.navy);
-  PAR.forEach((x, i) => {
-    const gap = 0.07, cw = (12.1 - 6 * gap) / 7, cx = 0.6 + i * (cw + gap) + cw / 2;
-    s.addShape(p.ShapeType.line, { x: cx, y: 3.65, w: 0, h: 0.38, line: { color: H.gold, width: 1.5, endArrowType: 'triangle' } });
-  });
-  s.addText('Cada coluna liga a gerência atual à unidade nova que herda a maior parte da sua carteira. Em destaque, as unidades de Food.', { x: 0.6, y: 6.25, w: 12.1, h: 0.3, fontSize: 9.5, italic: true, color: H.mute, margin: 0, isTextBox: true });
+  um(true); um(false);
 }
 
 // --------- páginas por equipe ---------

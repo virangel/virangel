@@ -1,6 +1,8 @@
 // ================= Deck executivo: antes e depois por equipe =================
 // Cada equipe é comparada com ela mesma: a gerência atual contra a unidade nova
 // que herda a maior parte da sua carteira.
+const SO = JSON.parse(fs.readFileSync(path.join(__dirname, 'data/so.json'), 'utf8'));
+const SOu = (t, k) => SO[t][k] || { t: 0, pdv: 0 };
 const PAR = [
   ['Food Brasil', 'Food Service'],
   ['Key Account', 'SPC'],
@@ -225,8 +227,10 @@ function paginaPonte(p, sec, g, r) {
     linha('UFs atendidas', nf(a.ufs.length), nf(d.ufs.length), fDif(a.ufs.length, d.ufs.length)),
     linha('Canais com volume', nf(nCan(a)), nf(nCan(d)), fDif(nCan(a), nCan(d))),
     linha('Peso dos 10 maiores', fP(a.top10share, 0), fP(d.top10share, 0), fPP(a.top10share, d.top10share)),
+    linha('Sell out distrib. (t)', nf(SOu('G', g).t), nf(SOu('R', r).t), SOu('G', g).t ? fVar(SOu('G', g).t, SOu('R', r).t) : 'novo'),
+    linha('PDVs via distrib.', nf(SOu('G', g).pdv), nf(SOu('R', r).pdv), SOu('G', g).pdv ? fVar(SOu('G', g).pdv, SOu('R', r).pdv) : 'novo'),
   ];
-  tabela(p, s, ['Indicador', 'Antes', 'Depois', 'Variação'], rows, 7.55, 1.6, 5.2, [2.05, 1.05, 1.05, 1.05], { fs: 11.5, rowH: 0.43 });
+  tabela(p, s, ['Indicador', 'Antes', 'Depois', 'Variação'], rows, 7.55, 1.6, 5.2, [2.15, 1.0, 1.0, 1.05], { fs: 10.5, rowH: 0.355 });
   // destaque de margem do que sai e do que entra
   const mS = m.sai.reduce((o, x) => ({ rs: o.rs + x.rs, mc: o.mc + x.mc }), { rs: 0, mc: 0 });
   const mE = m.ent.reduce((o, x) => ({ rs: o.rs + x.rs, mc: o.mc + x.mc }), { rs: 0, mc: 0 });
@@ -313,6 +317,7 @@ function premissasAD(p) {
     'Pareamento: cada gerência é comparada com a unidade que herda a maior parte do seu volume. SP e Key Account se dividem entre SPC e SPI.',
     'DNA Food: indiretos com pelo menos 80% da receita em FOOD passam para o Food Service; os demais ficam na regional.',
     'Cliente: grupo econômico, ou nome fantasia quando não há grupo. PDV: código de cliente com compra no período.',
+    'Sell out: histórico de 64 distribuidores (jan a nov/2026), ligado à unidade e à gerência do distribuidor na base de notas fiscais.',
   ];
   s.addText(L.map((t, i) => ({ text: t, options: { bullet: true, breakLine: i < L.length - 1, paraSpaceAfter: 10 } })), { x: 0.6, y: 1.7, w: 12.1, h: 4.9, fontSize: 14, color: H.ink, valign: 'top', margin: 0, isTextBox: true });
 }

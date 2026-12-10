@@ -1,0 +1,45 @@
+{
+const S=window.__SO,$=id=>document.getElementById(id);
+const nf=(x,d=0)=>(+x).toLocaleString('pt-BR',{minimumFractionDigits:d,maximumFractionDigits:d});
+const pc=(x,d=0)=>nf(x*100,d)+'%';
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'})[c]);
+const kpi=(b,s)=>'<div class="kpi"><b>'+b+'</b><span>'+s+'</span></div>';
+const MO=['Jan','Fev','Mar','Abr','Mai','Jun','Jul','Ago','Set','Out','Nov'];
+const T=S.tot,gir=T.t/S.si_tot;
+$('so-lead').textContent='Os 64 distribuidores que informam sell out venderam '+nf(T.t)+' t de Catupiry a '+nf(T.pdv)+' pontos de venda de janeiro a novembro de 2026. No mesmo período compraram '+nf(S.si_tot)+' t: o giro é de '+pc(gir)+'. São '+nf(T.pdv/S.dir.Todas,1)+' vezes os '+nf(S.dir.Todas)+' pontos de entrega que a Catupiry atende direto.';
+$('so-kpis').innerHTML=kpi(nf(T.t)+' t','Sell out, jan a nov')+kpi('R$ '+nf(T.rs/1e6,1)+' mi','Sell out em reais, sem Segalas')+kpi(nf(T.pdv),'PDVs atendidos pelos distribuidores')+kpi(pc(T.tx),'Positivação mensal dos PDVs')+kpi(pc(gir),'Giro: sell out sobre sell in')+kpi(pc(T.varejo/T.t),'Do sell out em PDVs de varejo');
+const ORD={R:['SPC','SPI','NONE','Rio de Janeiro','Sul','Centro Oeste + MG','Food Service'],G:['SP','Key Account','Leste','NE','Sul','CENO','Food Brasil']};
+const NM={R:k=>k=='Food Service'?k:'Regional '+k,G:k=>'Gerência '+k};
+function tab(s){const L=ORD[s].filter(k=>S[s][k]);const row=(n,o,tot)=>'<tr'+(tot?' class="tot"':'')+'><td>'+esc(n)+'</td><td class="r">'+nf(o.dist)+'</td><td class="r">'+nf(o.si)+'</td><td class="r">'+nf(o.t)+'</td><td class="r">'+pc(o.t/o.si)+'</td><td class="r">'+nf(o.pdv)+'</td><td class="r">'+pc(o.tx)+'</td><td class="r">'+nf(o.kgpdv,1)+'</td><td class="r">'+nf(o.sku,1)+'</td><td class="r">'+nf(o.meses,1)+'</td><td class="r">'+pc(o.varejo/o.t)+'</td><td class="r">'+pc(o.food/o.t)+'</td></tr>';
+ $('so-tb').innerHTML='<thead><tr><th>'+(s=='R'?'Unidade':'Gerência')+'</th><th class="r">Distribuidores</th><th class="r">Sell in (t)</th><th class="r">Sell out (t)</th><th class="r">Giro</th><th class="r">PDVs</th><th class="r">Positivação</th><th class="r">kg por PDV no mês</th><th class="r">SKUs por PDV</th><th class="r">Meses com compra</th><th class="r">% varejo</th><th class="r">% food</th></tr></thead><tbody>'+L.map(k=>row(NM[s](k),S[s][k])).join('')+row('Total',Object.assign({},T,{si:S.si_tot,dist:T.dist}),1)+'</tbody>';
+ $('so-tsub').textContent=s=='R'?'Distribuidores agrupados pela unidade que atende cada um na estrutura proposta. Os distribuidores DNA Food estão no Food Service.':'Distribuidores agrupados pela gerência que atende cada um hoje.';
+ document.querySelectorAll('#tab-so .vw button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.s==s))}
+document.querySelectorAll('#tab-so .vw button').forEach(b=>b.addEventListener('click',()=>tab(b.dataset.s)));tab('R');
+// mês a mês
+{const W=640,H=200,n=11,mx=Math.max(...T.mes,...S.mes_si)*1.12,bw=W/n;let s='<svg class="col" viewBox="0 0 '+W+' '+H+'" role="img" aria-label="Sell in e sell out por mês">';
+ for(let i=0;i<n;i++){const x=i*bw,h1=S.mes_si[i]/mx*(H-40),h2=T.mes[i]/mx*(H-40);
+  s+='<rect x="'+(x+bw*.14)+'" y="'+(H-22-h1)+'" width="'+bw*.34+'" height="'+h1+'" rx="2" fill="#669bbc"><title>'+MO[i]+' sell in: '+nf(S.mes_si[i])+' t</title></rect><rect x="'+(x+bw*.52)+'" y="'+(H-22-h2)+'" width="'+bw*.34+'" height="'+h2+'" rx="2" fill="#003049"><title>'+MO[i]+' sell out: '+nf(T.mes[i])+' t</title></rect><text x="'+(x+bw/2)+'" y="'+(H-6)+'" text-anchor="middle" font-size="11" fill="currentColor" fill-opacity=".7">'+MO[i]+'</text><text x="'+(x+bw*.69)+'" y="'+(H-26-h2)+'" text-anchor="middle" font-size="10" font-weight="600" fill="currentColor">'+nf(T.mes[i])+'</text>'}
+ s+='</svg><p class="sub" style="margin-top:6px"><span style="display:inline-block;width:10px;height:10px;background:#669bbc;border-radius:2px"></span> Sell in &nbsp; <span style="display:inline-block;width:10px;height:10px;background:#003049;border-radius:2px"></span> Sell out. Acumulado: sell in '+nf(S.si_tot)+' t, sell out '+nf(T.t)+' t, diferença de '+nf(S.si_tot-T.t)+' t.</p>';$('so-mes').innerHTML=s}
+// segmentos
+{const L=S.seg.filter(x=>x.t>=20),m=Math.max(...L.map(x=>x.t)),C={Varejo:'#003049',Food:'#c1121f',Outros:'#9aa5ad'};
+ $('so-seg').innerHTML='<div class="hb2 hd"><span class="mut">Segmento</span><span></span><span class="r mut">t</span><span class="r mut">PDVs</span></div>'+L.map(x=>'<div class="hb2"><span title="'+esc(x.seg)+'">'+esc(x.seg)+'<small>'+x.tipo+'</small></span><div class="b"><i style="width:'+Math.max(1,x.t/m*100)+'%;background:'+C[x.tipo]+'"></i></div><span class="r">'+nf(x.t)+'</span><span class="r mut">'+nf(x.pdv)+'</span></div>').join('')}
+// DNA
+{const d=S.dna,F=d['DNA Food'],V=d['DNA Varejo'];
+ $('so-dsub').textContent='O DNA foi definido pelo que o distribuidor compra (80% ou mais do faturamento em produtos Food). O sell out mostra para quem ele vende: os distribuidores DNA Food vendem '+pc(F.food/F.t)+' a PDVs de food service; os DNA Varejo, '+pc(V.food/V.t)+'.';
+ const r=(n,o)=>'<tr><td>'+n+'</td><td class="r">'+nf(o.dist)+'</td><td class="r">'+nf(o.si)+'</td><td class="r">'+nf(o.t)+'</td><td class="r">'+nf(o.pdv)+'</td><td class="r">'+pc(o.food/o.t)+'</td><td class="r">'+pc(o.varejo/o.t)+'</td><td class="r">'+pc(o.tx)+'</td></tr>';
+ $('so-dna').innerHTML='<thead><tr><th>DNA</th><th class="r">Distribuidores</th><th class="r">Sell in (t)</th><th class="r">Sell out (t)</th><th class="r">PDVs</th><th class="r">% em PDV food</th><th class="r">% em PDV varejo</th><th class="r">Positivação</th></tr></thead><tbody>'+r('DNA Food',F)+r('DNA Varejo',V)+'</tbody>';
+ const dv=S.grp.filter(g=>(g.dna=='DNA Varejo'&&g.fpdv>=.5)||(g.dna=='DNA Food'&&g.fpdv<.5&&g.t>=5));
+ $('so-div').innerHTML='<b>Divergências entre DNA e sell out:</b> '+dv.map(g=>esc(g.a)+' ('+g.dna+', '+pc(g.fprod)+' food no produto e '+pc(g.fpdv)+' do sell out em PDV food, '+nf(g.t)+' t)').join('; ')+'. Esses grupos merecem revisão antes de fechar a transferência para o Food Service.'}
+// distribuidores
+{const U=['Todas','SPC','SPI','NONE','Rio de Janeiro','Sul','Centro Oeste + MG','Food Service'];$('so-f').innerHTML=U.map(u=>'<option>'+esc(u)+'</option>').join('');
+ const draw=()=>{const f=$('so-f').value,L=S.grp.filter(g=>f=='Todas'||g.R==f);
+  $('so-dist').innerHTML='<thead><tr><th>Distribuidor</th><th>Unidade nova</th><th>Gerência atual</th><th>DNA</th><th class="r">Sell in (t)</th><th class="r">Sell out (t)</th><th class="r">Giro</th><th class="r">PDVs</th><th class="r">% food no produto</th><th class="r">% food no PDV</th></tr></thead><tbody>'+L.map(g=>'<tr><td>'+esc(g.a)+(g.n>1?' <span class="mut">('+g.n+' filiais)</span>':'')+'</td><td>'+esc(g.R)+'</td><td>'+esc(g.G)+'</td><td>'+g.dna+'</td><td class="r">'+nf(g.si)+'</td><td class="r">'+nf(g.t)+'</td><td class="r">'+(g.si?pc(g.t/g.si):'')+'</td><td class="r">'+nf(g.pdv)+'</td><td class="r">'+pc(g.fprod)+'</td><td class="r">'+pc(g.fpdv)+'</td></tr>').join('')+'</tbody>'};
+ $('so-f').addEventListener('change',draw);draw()}
+// produtividade do varejo: bloco na aba Produtividade
+{const L=['SPC','SPI','NONE','Rio de Janeiro','Sul','Centro Oeste + MG'].filter(k=>S.R[k]);
+ const tv={t:0,pdv:0,dir:0,v:0};L.forEach(k=>{tv.t+=S.R[k].t;tv.pdv+=S.R[k].pdv;tv.dir+=S.dir[k];tv.v+=S.R[k].varejo});
+ const row=k=>{const o=S.R[k],d=S.dir[k];return '<tr><td>Regional '+esc(k)+'</td><td class="r">'+nf(d)+'</td><td class="r">'+nf(o.pdv)+'</td><td class="r">'+nf(d+o.pdv)+'</td><td class="r">'+nf(o.pdv/d,1)+'x</td><td class="r">'+pc(S.dirtx[k])+'</td><td class="r">'+pc(o.tx)+'</td><td class="r">'+nf(o.kgpdv,1)+'</td><td class="r">'+nf(o.sku,1)+'</td><td class="r">'+nf(o.t)+'</td><td class="r">'+pc(o.varejo/o.t)+'</td></tr>'};
+ const el=document.createElement('div');el.className='card';el.style.marginTop='18px';el.id='p-so';
+ el.innerHTML='<h3>Varejo indireto: sell out dos distribuidores</h3><p class="sub">Nas seis regionais, os distribuidores atendem '+nf(tv.pdv)+' PDVs, '+nf(tv.pdv/tv.dir,1)+' vezes os '+nf(tv.dir)+' pontos de entrega diretos, e venderam '+nf(tv.t)+' t, '+pc(tv.v/tv.t)+' em PDVs de varejo. A positivação mensal desses PDVs é bem menor que a da venda direta: é onde a regional pode ganhar produtividade com o distribuidor.</p><div class="scroll"><table class="pt2"><thead><tr><th>Regional</th><th class="r">PDVs diretos</th><th class="r">PDVs via distribuidor</th><th class="r">Alcance total</th><th class="r">Indireto / direto</th><th class="r">Positivação direta</th><th class="r">Positivação via distribuidor</th><th class="r">kg por PDV no mês</th><th class="r">SKUs por PDV</th><th class="r">Sell out (t)</th><th class="r">% em varejo</th></tr></thead><tbody>'+L.map(row).join('')+'</tbody></table></div><p class="sub" style="margin-top:8px">Fonte: histórico de sell out de 64 distribuidores, janeiro a novembro de 2026. Detalhes na página Sell out.</p>';
+ const tab=document.getElementById('tab-produtividade'),det=tab.querySelector('details');det.parentNode.insertBefore(el,det)}
+}

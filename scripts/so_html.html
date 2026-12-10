@@ -1,0 +1,24 @@
+<main role="tabpanel" id="tab-so" aria-labelledby="t-so" hidden>
+<header class="band top"><div class="wrap">
+<h1>Sell out dos distribuidores</h1>
+<p id="so-lead"></p>
+<div class="kpis k6" id="so-kpis"></div>
+</div></header>
+<section class="band"><div class="wrap">
+<div class="card"><h3>Sell out por unidade</h3><div class="vw" role="group" aria-label="Estrutura" style="margin-top:8px"><button data-s="R" aria-pressed="true">Estrutura nova</button><button data-s="G" aria-pressed="false">Estrutura atual</button></div><p class="sub" id="so-tsub"></p><div class="scroll"><table class="pt2" id="so-tb"></table></div></div>
+<div class="g2" style="margin-top:18px">
+<div class="card"><h3>Sell in e sell out mês a mês</h3><p class="sub">Toneladas dos 64 distribuidores que informam sell out. A diferença acumulada é estoque formado no canal.</p><div id="so-mes"></div></div>
+<div class="card"><h3>Para quem o distribuidor vende</h3><p class="sub">Sell out por segmento do ponto de venda, em toneladas e PDVs atendidos.</p><div id="so-seg"></div></div>
+</div>
+<div class="card" style="margin-top:18px"><h3>DNA Distribuidor conferido pelo sell out</h3><p class="sub" id="so-dsub"></p><div class="scroll"><table class="pt2" id="so-dna"></table></div><p class="sub" id="so-div" style="margin-top:12px"></p></div>
+<div class="card" style="margin-top:18px"><h3>Distribuidores</h3><p class="sub">Filiais do mesmo grupo somadas. Giro: sell out sobre sell in no período. % food no produto: participação de produtos Food no sell in (critério do DNA). % food no PDV: participação de PDVs de food service no sell out.</p><div class="ctl" style="margin:4px 0 10px"><label for="so-f">Unidade</label><select id="so-f"></select></div><div class="scroll"><table class="pt2" id="so-dist"></table></div></div>
+<details><summary>Como os números foram calculados</summary><ul>
+<li>Base: histórico de sell out de 2026, janeiro a novembro, informado por 64 distribuidores (52 grupos), somente marca Catupiry.</li>
+<li>Cada distribuidor foi ligado ao seu código de cliente na base de notas fiscais pelo nome e pela cidade. A unidade na estrutura nova, a gerência atual e o DNA vêm desse cliente.</li>
+<li>Sell in: notas fiscais da Catupiry para esses mesmos códigos no período. Giro abaixo de 100% indica estoque no distribuidor ou sell out incompleto.</li>
+<li>Os grupos Segalas não informam valor em reais: o faturamento do sell out e o R$ por kg excluem esses distribuidores.</li>
+<li>Positivação: PDVs com compra no mês sobre os PDVs com compra em algum mês do período. kg por PDV: quilos por PDV ativo no mês. SKUs por PDV: média de SKUs por PDV em cada mês com compra.</li>
+<li>Segmentos de food service: restaurantes, padarias, lanchonetes, pizzarias, bares, hotéis, hamburguerias, cafeterias, food trucks, temakarias, escolas, hospitais e quiosques. Varejo: autosserviço, tradicional, conveniência, cash & carry e farmácia.</li>
+</ul></details>
+</div></section>
+</main>

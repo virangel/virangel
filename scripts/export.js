@@ -1,5 +1,5 @@
 {
-const tabs=['nova','atual','clientes','produtividade','dna','lat','lnv','books'].map(n=>[n,'t-'+n,'tab-'+n]);
+const tabs=['nova','atual','clientes','produtividade','so','dna','lat','lnv','books'].map(n=>[n,'t-'+n,'tab-'+n]);
 function show(k){tabs.forEach(([n,t,p])=>{document.getElementById(t).setAttribute('aria-selected',n==k?'true':'false');document.getElementById(p).hidden=n!=k});if(window.__redraw)requestAnimationFrame(window.__redraw)}
 tabs.forEach(([n,t])=>document.getElementById(t).addEventListener('click',()=>{show(n);if(location.hash!='#'+n)history.replaceState(null,'','#'+n)}));
 const fromHash=()=>{const h=location.hash.slice(1);show(tabs.some(t=>t[0]==h)?h:'__DEFAULT__')};

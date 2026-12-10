@@ -1,6 +1,7 @@
 // ================= Relatório executivo: síntese do painel =================
 const DXR = JSON.parse(fs.readFileSync(path.join(__dirname, 'data/dna.json'), 'utf8'));
 const SEC = 'Relatório';
+const ST = SO.tot, SGIRO = ST.t / SO.si_tot;
 const lista = a => a.length > 1 ? a.slice(0, -1).join(', ') + ' e ' + a[a.length - 1] : a[0];
 const RKV = RK.filter(k => !EHFOOD(k));
 
@@ -8,7 +9,7 @@ function rCapa(p) {
   const s = p.addSlide({ masterName: 'CAPA', sectionTitle: SEC });
   s.addText('DIRETORIA COMERCIAL  |  RELATÓRIO EXECUTIVO', { x: 0.8, y: 2.7, w: 7.4, h: 0.35, fontSize: 11, bold: true, color: H.gold, charSpacing: 2, margin: 0, isTextBox: true });
   s.addText('Estrutura comercial: síntese para decisão', { placeholder: 'title' });
-  s.addText('Estrutura atual e proposta, DNA Distribuidor, clientes, produtividade e leitura comercial em uma página por tema', { placeholder: 'body' });
+  s.addText('Estrutura atual e proposta, DNA Distribuidor, clientes, produtividade, sell out e leitura comercial em uma página por tema', { placeholder: 'body' });
   [[fT(TOT.t), 'volume no período'], [fMi(TOT.rs), 'receita líquida'], [fMi(TOT.mc), 'margem de contribuição'], [fP(TOT_MC) + '  |  ' + fK(TOT_KG).replace('/kg', ''), 'margem em % e por kg']].forEach((k, i) => {
     const x = 0.8 + i * 1.9;
     s.addText(k[0], { x, y: 5.5, w: 1.85, h: 0.45, fit: 'shrink', fontSize: 15, bold: true, fontFace: 'Montserrat', color: 'FFFFFF', margin: 0, isTextBox: true });
@@ -25,13 +26,14 @@ function rResumo(p) {
     ['Food Service', `Soma a Food Brasil (${fT(fs_.a.t)}) e ${fT(fs_.tEnt)} de indiretos DNA Food: ${fT(fs_.d.t)}, ${fP(fs_.d.t / TOT.t, 0)} do volume, com ${fK(rkg(fs_.d))}, a maior margem por quilo.`],
     ['Ponto crítico', `SPC fica com a maior carteira do varejo (${fT(ka.d.t)}) e a menor margem (${fP(pmc(ka.d))}), porque recebe as Key Accounts Nacionais entregues nos centros de distribuição de São Paulo.`],
     ['Equilíbrio', `Entre as unidades de varejo, a distância entre a maior e a menor passa de ${nf(RAT_G, 1)}x para ${nf(RAT_R, 1)}x. Sul cede ${fP(sul.tSai / sul.a.t, 0)} da carteira ao Food Service.`],
+    ['Sell out', `Os distribuidores venderam ${fT(ST.t)} a ${nf(ST.pdv)} PDVs, ${nf(ST.pdv / SO.dir.Todas, 0)} vezes a base direta, com giro de ${fP(SGIRO, 0)}. A positivação desses PDVs é de ${fP(ST.tx, 0)}, contra ${fP(SO.dirtx.Todas, 0)} na venda direta.`],
     ['Mercado', 'Volume de outubro 15,6% acima de outubro de 2025, mas set a nov caiu 1,5% contra jun a ago. Os PDVs perdidos (324 t por mês) superam os novos (201 t por mês).'],
   ];
   itens.forEach((it, i) => {
-    const y = 1.65 + i * 1.0;
-    s.addShape(p.ShapeType.rect, { x: 0.6, y, w: 0.09, h: 0.82, fill: { color: i === 2 ? H.red : H.navy }, line: { color: i === 2 ? H.red : H.navy, width: 0 }, objectName: 'marca ' + it[0] });
-    s.addText(it[0], { x: 0.85, y, w: 2.3, h: 0.82, fontSize: 15, bold: true, fontFace: 'Montserrat', color: i === 2 ? H.red : H.navy, valign: 'middle', margin: 0, isTextBox: true });
-    s.addText(it[1], { x: 3.2, y, w: 9.5, h: 0.82, fontSize: 13, color: H.ink, valign: 'middle', margin: 0, isTextBox: true });
+    const y = 1.6 + i * 0.86;
+    s.addShape(p.ShapeType.rect, { x: 0.6, y, w: 0.09, h: 0.74, fill: { color: i === 2 ? H.red : H.navy }, line: { color: i === 2 ? H.red : H.navy, width: 0 }, objectName: 'marca ' + it[0] });
+    s.addText(it[0], { x: 0.85, y, w: 2.3, h: 0.74, fontSize: 14.5, bold: true, fontFace: 'Montserrat', color: i === 2 ? H.red : H.navy, valign: 'middle', margin: 0, isTextBox: true });
+    s.addText(it[1], { x: 3.2, y, w: 9.5, h: 0.74, fontSize: 12.5, color: H.ink, valign: 'middle', margin: 0, isTextBox: true });
   });
   s.addNotes('Uma frase por tema. O detalhe de cada tema está nas páginas seguintes e no painel.');
 }
@@ -212,7 +214,7 @@ function rDecisoes(p) {
   const fs_ = mov('Food Brasil', 'Food Service');
   const L = [
     ['Contas nacionais', 'Manter Key Accounts Nacionais e Cash & Carry Nacional com gestão nacional, ou deixar em SPC com meta de margem.'],
-    ['DNA Food', `Aprovar a passagem de ${fT(fs_.tEnt)} de indiretos ao Food Service e revisar os 23 clientes da fronteira de 60% a 80%.`],
+    ['DNA Food', `Aprovar a passagem de ${fT(fs_.tEnt)} de indiretos ao Food Service, revisando pelo sell out a fronteira de 60% a 80% e os grupos que vendem mais para food do que o DNA indica.`],
     ['Metas', 'Recalibrar metas por regional e canal sobre a nova base, antes da virada, para Sul e Centro Oeste + MG.'],
     ['Dados', 'Carregar orçamento e carteira de pedidos para medir meta e atendimento, e a margem de todos os meses.'],
     ['Transição', 'Data de corte das carteiras, comunicação aos clientes que mudam de atendimento e acompanhamento lado a lado.'],
@@ -227,10 +229,36 @@ function rDecisoes(p) {
   s.addText('Premissas: notas fiscais de janeiro a novembro de 2026, sem Diversos e Exportação; margem pelo R$/kg de outubro por carteira e produto; cliente é o grupo econômico.', { x: 0.6, y: 6.4, w: 12.1, h: 0.4, fontSize: 9.5, italic: true, color: H.mute, margin: 0, isTextBox: true });
 }
 
+
+function rSellOut(p) {
+  const L = ['SPC', 'SPI', 'NONE', 'Rio de Janeiro', 'Sul', 'Centro Oeste + MG'];
+  const tv = L.reduce((o, k) => ({ pdv: o.pdv + SO.R[k].pdv, dir: o.dir + SO.dir[k], t: o.t + SO.R[k].t, v: o.v + SO.R[k].varejo }), { pdv: 0, dir: 0, t: 0, v: 0 });
+  const s = conteudo(p, SEC, 'Varejo indireto: sell out dos distribuidores', `Os distribuidores levam a Catupiry a ${nf(tv.pdv)} PDVs nas regionais, ${nf(tv.pdv / tv.dir, 0)} vezes a base direta, mas só ${fP(ST.tx, 0)} compram em cada mês`);
+  [[fT(ST.t), 'Sell out, jan a nov', `${nf(ST.dist)} distribuidores`], [nf(ST.pdv), 'PDVs atendidos', `${fP(ST.varejo / ST.t, 0)} do volume em varejo`], [fP(SGIRO, 0), 'Giro', `sell in de ${fT(SO.si_tot)}`], [fP(ST.tx, 0), 'Positivação mensal', `venda direta: ${fP(SO.dirtx.Todas, 0)}`]].forEach((c, i) => card(p, s, 0.6 + i * 3.06, 1.6, 2.9, 1.25, c[0], c[1], c[2], { size: 22, dark: i === 3 }));
+  const rows = L.map(k => { const o = SO.R[k], d = SO.dir[k]; return [{ text: CURTO(k), options: { bold: true } }, nf(d), nf(o.pdv), { text: nf(o.pdv / d, 1) + 'x', options: { bold: true, color: H.navy } }, fP(SO.dirtx[k], 0), { text: fP(o.tx, 0), options: { color: o.tx < ST.tx * 0.95 ? H.red : H.ink, bold: o.tx < ST.tx * 0.95 } }, nf(o.kgpdv, 1), nf(o.sku, 1), nf(o.t), fP(o.t / o.si, 0), fP(o.varejo / o.t, 0)]; });
+  const F = SO.R['Food Service'];
+  rows.push([{ text: 'Food Service', options: { bold: true } }, nf(SO.dir['Food Service']), nf(F.pdv), nf(F.pdv / SO.dir['Food Service'], 1) + 'x', fP(SO.dirtx['Food Service'], 0), { text: fP(F.tx, 0), options: { color: H.red, bold: true } }, nf(F.kgpdv, 1), nf(F.sku, 1), nf(F.t), fP(F.t / F.si, 0), fP(F.varejo / F.t, 0)].map(c => typeof c === 'object' ? { text: c.text, options: Object.assign({ fill: { color: H.cream } }, c.options) } : { text: c, options: { fill: { color: H.cream } } }));
+  tabela(p, s, ['Unidade', 'PDVs diretos', 'PDVs via distrib.', 'Indireto / direto', 'Positiv. direta', 'Positiv. via distrib.', 'kg por PDV no mês', 'SKUs por PDV', 'Sell out (t)', 'Giro', '% varejo'], rows, 0.6, 3.05, 12.1, [1.9, 1.0, 1.1, 1.1, 1.0, 1.15, 1.1, 0.95, 1.0, 0.8, 1.0], { fs: 10.5, rowH: 0.4 });
+  s.addText('Giro: sell out sobre sell in dos mesmos distribuidores. Positivação: PDVs com compra no mês sobre os PDVs com compra no período. Sem valor em reais para os grupos Segalas.', { x: 0.6, y: 6.45, w: 12.1, h: 0.35, fontSize: 9, italic: true, color: H.mute, margin: 0, isTextBox: true });
+}
+
+function rDNASellOut(p) {
+  const F = SO.dna['DNA Food'], V = SO.dna['DNA Varejo'];
+  const dv = SO.grp.filter(g => (g.dna === 'DNA Varejo' && g.fpdv >= 0.5) || (g.dna === 'DNA Food' && g.fpdv < 0.5 && g.t >= 5));
+  const s = conteudo(p, SEC, 'DNA conferido pelo sell out', `O sell out confirma o critério: DNA Food vende ${fP(F.food / F.t, 0)} a PDVs de food service, DNA Varejo ${fP(V.food / V.t, 0)}; ${dv.length} grupos divergem`);
+  [[fP(F.food / F.t, 0), 'DNA Food em PDV food', `${nf(F.dist)} distribuidores, ${fT(F.t)} de sell out`], [fP(V.food / V.t, 0), 'DNA Varejo em PDV food', `${nf(V.dist)} distribuidores, ${fT(V.t)} de sell out`]].forEach((c, i) => card(p, s, 0.6, 1.6 + i * 1.55, 3.6, 1.4, c[0], c[1], c[2], { size: 28, dark: i === 0 }));
+  const rows = dv.map(g => [{ text: g.a + (g.n > 1 ? ` (${g.n} filiais)` : ''), options: { bold: true } }, { text: g.R, options: { align: 'left' } }, { text: g.dna, options: { align: 'left' } }, fP(g.fprod, 0), { text: fP(g.fpdv, 0), options: { bold: true, color: H.red } }, nf(g.t), { text: g.dna === 'DNA Varejo' ? 'Avaliar passagem ao Food Service' : 'Avaliar permanência no Food Service', options: { align: 'left' } }]);
+  tabela(p, s, ['Grupo', 'Unidade', 'DNA', '% food no produto', '% food no PDV', 'Sell out (t)', 'Sugestão'], rows, 4.45, 1.6, 8.3, [1.85, 1.0, 0.95, 0.95, 0.95, 0.85, 1.75], { fs: 10, rowH: 0.48, left: [1, 2, 6] });
+  s.addText('% food no produto: participação de produtos Food no que o distribuidor compra da Catupiry (critério do DNA). % food no PDV: participação de restaurantes, padarias, lanchonetes, pizzarias e demais PDVs de food service no que ele vende.', { x: 4.45, y: 4.9, w: 8.3, h: 0.6, fontSize: 9.5, italic: true, color: H.mute, margin: 0, isTextBox: true });
+  s.addShape(p.ShapeType.roundRect, { x: 0.6, y: 5.7, w: 12.1, h: 0.75, rectRadius: 0.06, fill: { color: H.cream }, line: { color: H.cream }, objectName: 'leitura dna sell out' });
+  const cp = SO.grp.find(g => g.a === 'COPAL');
+  s.addText(`O caso que pesa é a COPAL: ${fT(cp.t)} de sell out, ${fP(cp.fpdv, 0)} em food service e ${fP(cp.fprod, 0)} de food no produto, logo abaixo do corte de 80%. Usar o sell out como segundo critério muda a decisão para esse grupo.`, { x: 0.8, y: 5.72, w: 11.7, h: 0.7, fontSize: 11.5, color: H.ink, valign: 'middle', margin: 0, isTextBox: true });
+}
+
 async function mainRel() {
   const p = novo('Relatório executivo: estrutura comercial');
   p.addSection({ title: SEC });
-  rCapa(p); rResumo(p); rOrganograma(p); rPorEquipe(p); rMatriz(p); rDNA(p); rCanais(p); rClientes(p); rProdutividade(p); rLeitura(p); rAtencao(p); rDecisoes(p);
+  rCapa(p); rResumo(p); rOrganograma(p); rPorEquipe(p); rMatriz(p); rDNA(p); rCanais(p); rClientes(p); rProdutividade(p); rSellOut(p); rDNASellOut(p); rLeitura(p); rAtencao(p); rDecisoes(p);
   p.addSlide({ masterName: 'FIM', sectionTitle: SEC });
   const arq = path.join(OUT, 'Relatorio_Executivo_Estrutura_Comercial.pptx');
   await p.writeFile({ fileName: arq });

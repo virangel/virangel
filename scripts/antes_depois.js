@@ -91,8 +91,8 @@ function sumarioAD(p) {
   const s = conteudo(p, 'Abertura', 'Sumário executivo', 'A mudança não cria volume: redistribui a mesma carteira e muda a margem de cada equipe');
   const itens = [
     ['Mesma base', `${fT(TOT.t)} e ${fMi(TOT.rs)} antes e depois. Sete gerências dão lugar a seis regionais e ao Food Service; o resultado da empresa só muda se a nova estrutura vender mais.`],
-    ['Food Service cresce', `Passa de ${fT(fs_.a.t)} na Food Brasil para ${fT(fs_.d.t)} (${fVar(fs_.a.t, fs_.d.t)}), recebendo os indiretos DNA Food de ${fs_.ent.length} gerências. Margem vai de ${fP(pmc(fs_.a))} para ${fP(pmc(fs_.d))}; em valor absoluto, sai de ${fMa(fs_.a.mc)} para ${fMa(fs_.d.mc)}.`],
-    ['SPC é o ponto crítico', `Concentra a carteira de menor margem: herda ${fT(ka.fica.t)} da Key Account (${fP(pmc(ka.a))}, ${fMa(ka.a.mc)}) e fecha com ${fP(pmc(ka.d))} (${fMa(ka.d.mc)} de margem). O problema já existia; a nova estrutura o põe em uma única regional.`],
+    ['Food Service cresce', `Passa de ${fT(fs_.a.t)} na Food Brasil para ${fT(fs_.d.t)} (${fVar(fs_.a.t, fs_.d.t)}), recebendo os indiretos DNA Food de ${fs_.ent.length} gerências. A margem vai de ${fP(pmc(fs_.a))} (${fMa(fs_.a.mc)}) para ${fP(pmc(fs_.d))} (${fMa(fs_.d.mc)}).`],
+    ['SPC é o ponto crítico', `Herda ${fT(ka.fica.t)} da Key Account, a carteira de menor margem do varejo. A Key Account tinha ${fP(pmc(ka.a))} (${fMa(ka.a.mc)}); SPC fecha com ${fP(pmc(ka.d))} (${fMa(ka.d.mc)}). O problema já existia; a nova estrutura o concentra em uma única regional.`],
     ['Varejo menos equilibrado', `A distância entre a maior e a menor unidade de varejo passa de ${nf(RAT_G, 1)}x para ${nf(RAT_R, 1)}x. ${NR('Sul')} perde ${fT(sul.tSai)} (${fP(sul.tSai / sul.a.t, 0)} da carteira) para o Food Service.`],
   ];
   itens.forEach((it, i) => {

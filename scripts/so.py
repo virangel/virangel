@@ -37,12 +37,12 @@ def met(d, keyfilter=None):
 out={'tot':met(so),'R':{},'G':{},'dna':{},'seg':[],'dist':[],'mes_si':[float(x) for x in si_m.reindex(range(11),fill_value=0)]}
 for r in RS.values():
     d=so[so.R==r]
-    if len(d): o=met(d); o['si']=float(ci[ci.R==r].t.sum()); out['R'][r]=o
+    if len(d): o=met(d); o['si']=float(ci[ci.R==r].t.sum()); o['sirs']=float(ci[ci.R==r].rs.sum()); o['simc']=float(ci[ci.R==r].mc.sum()); out['R'][r]=o
 for g in GN.values():
     d=so[so.G==g]
-    if len(d): o=met(d); o['si']=float(ci[ci.G==g].t.sum()); out['G'][g]=o
+    if len(d): o=met(d); o['si']=float(ci[ci.G==g].t.sum()); o['sirs']=float(ci[ci.G==g].rs.sum()); o['simc']=float(ci[ci.G==g].mc.sum()); out['G'][g]=o
 for k in ['DNA Food','DNA Varejo']:
-    d=so[so.dna==k]; o=met(d); o['si']=float(ci[ci.dna==k].t.sum()); out['dna'][k]=o
+    d=so[so.dna==k]; o=met(d); o['si']=float(ci[ci.dna==k].t.sum()); o['sirs']=float(ci[ci.dna==k].rs.sum()); o['simc']=float(ci[ci.dna==k].mc.sum()); out['dna'][k]=o
 sg=so.groupby(['tipo','segn']).agg(t=('KG','sum'),pdv=('PDV','nunique')).reset_index().sort_values('t',ascending=False)
 out['seg']=[dict(tipo=a,seg=b,t=float(c/1000),pdv=int(e)) for a,b,c,e in sg.itertuples(index=False)]
 for a,d in so.groupby('Agente'):
@@ -55,9 +55,10 @@ si=ci.t.to_dict(); tag={}
 for x in out['dist']: tag.setdefault(x['cod'],[]).append(x)
 for c,l in tag.items():
     s=sum(y['t'] for y in l)
-    for y in l: y['si']=si[c]*(y['t']/s if s else 0)
+    for y in l:
+        w=(y['t']/s if s else 0); y['si']=si[c]*w; y['sirs']=float(ci.loc[c,'rs'])*w; y['simc']=float(ci.loc[c,'mc'])*w
 out['dist'].sort(key=lambda x:-x['t'])
-out['si_tot']=float(ci.t.sum())
+out['si_tot']=float(ci.t.sum()); out['sirs_tot']=float(ci.rs.sum()); out['simc_tot']=float(ci.mc.sum())
 json.dump(out,open('data/so.json','w'),ensure_ascii=False)
 T=out['tot'];print('SO',round(T['t']),'SI',round(out['si_tot']),'PDV',T['pdv'],'tx',round(T['tx'],3),'food',round(T['food']),'var',round(T['varejo']),'out',round(T['outros']))
 for k,o in out['R'].items(): print(k,round(o['t']),round(o['si']),o['pdv'],o['dist'],round(o['tx'],2),round(o['food']/o['t'],2),round(o['kgpdv'],1),round(o['sku'],1),round(o['meses'],1))
@@ -71,12 +72,12 @@ def grp(a):
     return re.split(r' - ',a)[0]
 G={}
 for x in out['dist']:
-    k=grp(x['a']); g=G.setdefault(k,dict(a=k,R={},G={},dna=x['dna'],t=0,si=0,pdv=0,ff=0,fp=0,n=0))
-    g['t']+=x['t']; g['si']+=x['si']; g['pdv']+=x['pdv']; g['ff']+=x['fpdv']*x['t']; g['fp']+=x['fprod']*x['si']; g['n']+=1
+    k=grp(x['a']); g=G.setdefault(k,dict(a=k,R={},G={},dna=x['dna'],t=0,si=0,pdv=0,ff=0,fp=0,n=0,sirs=0,simc=0))
+    g['t']+=x['t']; g['si']+=x['si']; g['sirs']+=x['sirs']; g['simc']+=x['simc']; g['pdv']+=x['pdv']; g['ff']+=x['fpdv']*x['t']; g['fp']+=x['fprod']*x['si']; g['n']+=1
     g['R'][x['R']]=g['R'].get(x['R'],0)+x['t']; g['G'][x['G']]=g['G'].get(x['G'],0)+x['t']
 gl=[]
 for g in G.values():
-    gl.append(dict(a=g['a'],R=max(g['R'],key=g['R'].get),G=max(g['G'],key=g['G'].get),dna=g['dna'],t=g['t'],si=g['si'],pdv=g['pdv'],fpdv=g['ff']/g['t'] if g['t'] else 0,fprod=g['fp']/g['si'] if g['si'] else 0,n=g['n']))
+    gl.append(dict(a=g['a'],R=max(g['R'],key=g['R'].get),G=max(g['G'],key=g['G'].get),dna=g['dna'],t=g['t'],si=g['si'],pdv=g['pdv'],sirs=g['sirs'],simc=g['simc'],fpdv=g['ff']/g['t'] if g['t'] else 0,fprod=g['fp']/g['si'] if g['si'] else 0,n=g['n']))
 gl.sort(key=lambda x:-x['t']); out['grp']=gl
 # PDVs diretos (sell in) por unidade, da produtividade
 P=json.load(open('data/prod.json'))

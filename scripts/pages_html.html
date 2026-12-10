@@ -1,0 +1,40 @@
+<main role="tabpanel" id="tab-clientes" aria-labelledby="t-clientes" hidden>
+<header class="band top"><div class="wrap">
+<h1>Clientes pela nova distribuição</h1>
+<p id="c-lead">Cada cliente aparece na regional e no canal em que é entregue. Uma rede nacional aparece em mais de uma regional, com o volume de cada uma.</p>
+<div class="kpis k6" id="c-kpis"></div>
+</div></header>
+<section class="band"><div class="wrap">
+<div class="ctl"><label for="c-r">Regional</label><select id="c-r"></select><label for="c-c">Canal</label><select id="c-c"></select><label for="c-o">Ordenar por</label><select id="c-o"><option value="3">Volume</option><option value="4">Faturamento</option><option value="5">Margem (R$)</option><option value="kg">Margem por kg</option><option value="8">Itens comprados</option></select><input id="c-q" type="search" placeholder="Buscar cliente" aria-label="Buscar cliente"></div>
+<div class="g2">
+<div class="card"><h3>Maiores clientes do filtro</h3><p class="sub" id="c-topsub"></p><div id="c-top"></div></div>
+<div class="card"><h3>Clientes por regional e canal</h3><p class="sub">Número de clientes. Clique numa célula para filtrar.</p><div class="scroll"><table class="mt hm" id="c-mx"></table></div></div>
+</div>
+<div class="card" style="margin-top:18px"><h3>Lista de clientes</h3><p class="sub"><span id="c-sum"></span> Em telas menores algumas colunas ficam ocultas; o Excel traz todas.</p>
+<div class="tb"><table class="stack"><thead><tr><th>Cliente</th><th>Regional</th><th>Canal</th><th>UFs</th><th class="r">Volume (t)</th><th class="r">Faturamento</th><th class="r">MC estimada</th><th class="r">% MC</th><th class="r">MC R$/kg</th><th class="r">Pontos de entrega</th><th class="r">Itens</th><th class="r">Meses com compra</th><th class="r">Pedidos</th></tr></thead><tbody id="c-tb"></tbody></table></div></div>
+</div></section>
+</main>
+<main role="tabpanel" id="tab-produtividade" aria-labelledby="t-produtividade" hidden>
+<header class="band top"><div class="wrap">
+<h1 id="p-h1">Produtividade da nova distribuição</h1>
+<p id="p-lead"></p>
+<div class="ctl dk"><label for="p-o">Origem</label><select id="p-o"><option value="d">Venda direta Catupiry</option><option value="s">Sell out dos distribuidores</option></select><label for="p-r">Regional</label><select id="p-r"></select><label for="p-c">Canal</label><select id="p-c"></select></div>
+<div class="kpis k4" id="p-kpis"></div>
+</div></header>
+<section class="band"><div class="wrap">
+<div class="g2">
+<div class="card"><h3>Positivação mês a mês</h3><p class="sub" id="p-lsub"></p><div class="fig" id="p-line"><svg role="img" aria-label="Pontos de entrega positivados por mês"></svg></div></div>
+<div class="card"><h3 id="p-bt">Itens por ponto de entrega por mês</h3><p class="sub">Escolha o indicador para comparar.</p><div class="ctl" style="margin:4px 0 10px"><label for="p-m" class="sr">Indicador</label><select id="p-m"></select></div><div id="p-bars"></div></div>
+</div>
+<div class="card" style="margin-top:18px"><h3>Comparativo de produtividade</h3><div class="vw" role="group" aria-label="Comparar por" style="margin-top:8px"><button data-v="r" aria-pressed="true">Por regional</button><button data-v="c" aria-pressed="false">Por canal</button></div><p class="sub" id="p-tsub"></p>
+<div class="scroll"><table class="pt2" id="p-tb"></table></div></div>
+<details><summary>Como cada indicador é calculado</summary><ul>
+<li>Base: vendas com faturamento positivo de janeiro a novembro de 2026, sem devoluções. Por isso o volume desta página é um pouco maior que o das estruturas.</li>
+<li>Positivação: pontos de entrega (código de cliente) que compraram no mês; a média é sobre os 11 meses. A taxa divide essa média pelos pontos de entrega que compraram pelo menos uma vez no período. A base não tem a carteira cadastrada sem compra, então a taxa real tende a ser menor.</li>
+<li>Itens por ponto de entrega por mês: média de produtos diferentes comprados por ponto de entrega em cada mês com compra.</li>
+<li>Itens por rede: média de produtos diferentes comprados no período por grupo de cliente (rede).</li>
+<li>Frequência de compra: média de pedidos (documentos) por ponto de entrega em cada mês com compra. Meses com compra: média de meses, de 11, em que o ponto de entrega comprou.</li>
+<li>Volume médio por item e valor médio por item: quilos e reais por linha de pedido (um produto num pedido).</li><li>Volume e valor por PDV no mês: quilos e reais divididos pelos pontos de entrega positivados, somando os 11 meses.</li><li>Origem sell out: só os 64 distribuidores do arquivo de sell out, com os PDVs que eles atendem, ligados à regional e à gerência do distribuidor. O arquivo traz uma linha por PDV, mês e distribuidor, sem pedido e sem o código do produto, por isso itens por rede, itens no período, pedidos por mês e valores por item não existem nessa origem. SKUs por PDV por mês é a quantidade de produtos diferentes que o PDV comprou no mês; quando o PDV compra de dois distribuidores no mesmo mês (1% dos casos), vale o maior número. O valor em reais exclui a Segalas, que não informa reais. Nem todo distribuidor informou os 11 meses (a Segalas, por exemplo, começa em junho), e isso puxa a positivação para baixo; por isso há também a positivação nos meses informados, que divide os meses com compra de cada PDV pelos meses em que o seu distribuidor mandou sell out. A positivação principal segue a mesma regra da venda direta, para comparar as duas.</li>
+</ul></details>
+</div></section>
+</main>

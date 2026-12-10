@@ -1,5 +1,5 @@
 {
-const N=window.__N,P=window.__P;
+const N=window.__N,PD=window.__P,PSO=window.__PS;let P=PD;
 const nf=(x,d=0)=>x.toLocaleString('pt-BR',{minimumFractionDigits:d,maximumFractionDigits:d});
 const pc=x=>nf(x*100,1)+'%',cls=x=>x<.12?'lo':x<.18?'mi':'hi',mi=x=>'R$ '+nf(x/1e6,1)+' mi',mil=x=>'R$ '+nf(x/1e3,0)+' mil',mr=x=>Math.abs(x)<1e6?mil(x):mi(x);
 const kgv=(mc,t)=>t?mc/(t*1000):0;
@@ -38,12 +38,21 @@ cdraw();
 /* ---------- Produtividade ---------- */
 const MO=['Jan','Fev','Mar','Abr','Mai','Jun','Jul','Ago','Set','Out','Nov'];
 const PR=['Rio de Janeiro','Sul','SPC','SPI','Centro Oeste + MG','NONE','Food Service'];
-const PC=CH.filter(c=>P['Todas|'+c]);
-const IND=[['tx','Taxa de positivação',x=>pc(x)],['posm','Pontos de entrega positivados por mês',x=>nf(x)],['ipm','Itens por ponto de entrega por mês',x=>nf(x,1)],['ipp','Itens por ponto de entrega no período',x=>nf(x,1)],['ir','Itens por rede',x=>nf(x,1)],['freq','Pedidos por ponto de entrega por mês',x=>nf(x,1)],['mes','Meses com compra (de 11)',x=>nf(x,1)],['vkg','Volume médio por item (kg)',x=>nf(x,1)],['vrs','Valor médio por item',x=>'R$ '+nf(x,0)]];
+const PCD=CH.filter(c=>PD['Todas|'+c]);let PC=PCD;const po=document.getElementById('p-o');const SOM=()=>po.value=='s';
+const PRS=PR.filter(r=>PSO.d[r+'|Todos']);
+const IND0=[['tx','Taxa de positivação',x=>pc(x)],['posm','Pontos de entrega positivados por mês',x=>nf(x)],['ipm','Itens por ponto de entrega por mês',x=>nf(x,1)],['ipp','Itens por ponto de entrega no período',x=>nf(x,1)],['ir','Itens por rede',x=>nf(x,1)],['freq','Pedidos por ponto de entrega por mês',x=>nf(x,1)],['mes','Meses com compra (de 11)',x=>nf(x,1)],['vkg','Volume médio por item (kg)',x=>nf(x,1)],['vrs','Valor médio por item',x=>'R$ '+nf(x,0)],['txi','Positivação nos meses informados',x=>pc(x)],['kgpm','Volume por PDV no mês (kg)',x=>nf(x,1)],['rspm','Valor por PDV no mês',x=>'R$ '+nf(x,0)]];
+const SOK=['tx','txi','posm','ipm','mes','kgpm','rspm'];let IND=IND0;
+[PD].forEach(D=>Object.values(D).forEach(o=>{const n=o.pos.reduce((a,b)=>a+b,0);o.kgpm=n?o.t*1000/n:0;o.rspm=n?o.rs/n:0}));
 const pr=$('p-r'),pcs=$('p-c'),pm=$('p-m');let pv='r';
 pr.innerHTML='<option value="Todas">Todas as regionais</option>'+PR.map(r=>'<option>'+esc(r)+'</option>').join('');
 pcs.innerHTML='<option value="Todos">Todos os canais</option>'+PC.map(c=>'<option>'+esc(c)+'</option>').join('');
-pm.innerHTML=IND.map(i=>'<option value="'+i[0]+'">'+i[1]+'</option>').join('');pm.value='ipm';
+function opts(){const so=SOM(),v=pm.value||'ipm',cv=pcs.value,rv=pr.value;P=so?PSO.d:PD;PC=so?PSO.ch:PCD;IND=so?IND0.filter(i=>SOK.includes(i[0])):IND0;
+ pr.innerHTML='<option value="Todas">Todas as regionais</option>'+(so?PRS:PR).map(r=>'<option>'+esc(r)+'</option>').join('');pr.value=[...pr.options].some(o=>o.value==rv)?rv:'Todas';
+ pcs.innerHTML='<option value="Todos">'+(so?'Todos os segmentos de PDV':'Todos os canais')+'</option>'+PC.map(c=>'<option>'+esc(c)+'</option>').join('');pcs.value=[...pcs.options].some(o=>o.value==cv)?cv:'Todos';
+ document.querySelector('label[for=p-c]').textContent=so?'Segmento do PDV':'Canal';document.querySelector('#tab-produtividade .vw button[data-v=c]').textContent=so?'Por segmento':'Por canal';
+ pm.innerHTML=IND.map(i=>'<option value="'+i[0]+'">'+i[1]+'</option>').join('');pm.value=IND.some(i=>i[0]==v)?v:'ipm';
+ document.getElementById('p-h1').textContent=so?'Produtividade do sell out dos distribuidores':'Produtividade da nova distribuição'}
+opts();
 const svg=$('p-line').querySelector('svg');let cur=null;
 function line(){if(!cur)return;const W=svg.clientWidth,H=svg.clientHeight;if(!W)return;const nar=W<460,fs=nar?10:11.5;
  const pad={l:14,r:14,t:26,b:30},s=cur.pos,hi=Math.max(...s),lo=Math.min(...s),sp=Math.max(hi-lo,hi*.06,4),mx=hi+sp*.45,mn=Math.max(0,lo-sp*.45);
@@ -57,22 +66,26 @@ function line(){if(!cur)return;const W=svg.clientWidth,H=svg.clientHeight;if(!W)
  '<text x="'+(x(i)+dx)+'" y="'+ty+'" text-anchor="'+an+'" font-size="'+fs+'" font-weight="600" fill="currentColor" paint-order="stroke" stroke="var(--card)" stroke-width="3">'+nf(v)+'</text>'+
  '<text x="'+x(i)+'" y="'+(H-10)+'" text-anchor="middle" font-size="'+fs+'" fill="currentColor" fill-opacity=".7">'+MO[i]+'</text>'}).join('')}
 const ro=new ResizeObserver(line);ro.observe(svg);
-const rows=()=>pv=='r'?PR.map(r=>[r,P[r+'|'+pcs.value]]):PC.map(c=>[c,P[pr.value+'|'+c]]);
+const rows=()=>pv=='r'?(SOM()?PRS:PR).map(r=>[r,P[r+'|'+pcs.value]]):PC.map(c=>[c,P[pr.value+'|'+c]]).filter(x=>!SOM()||x[1]);
 function bars(){const k=pm.value,I=IND.find(i=>i[0]==k),R=rows().filter(x=>x[1]),mx=Math.max(...R.map(x=>x[1][k]))||1,avg=cur?cur[k]:0;
  $('p-bt').textContent=I[1];
  $('p-bars').innerHTML=R.sort((a,b)=>b[1][k]-a[1][k]).map(([n,o])=>'<div class="hb"><span>'+esc(n)+'</span><div class="b" style="width:'+Math.max(1,o[k]/mx*100)+'%;background:'+(o[k]<avg?'#669bbc':'#003049')+'"></div><span class="r">'+I[2](o[k])+'</span><span class="r mut">'+nf(o.base)+' PDVs</span></div>').join('')+'<p class="note">Azul escuro: acima do total do filtro ('+I[2](avg)+'). Azul claro: abaixo.</p>'}
 function pdraw(){const k=pr.value+'|'+pcs.value;cur=P[k];
  if(!cur){$('p-kpis').innerHTML='';$('p-lead').textContent='Sem vendas para essa combinação de regional e canal.';svg.innerHTML='';$('p-tb').innerHTML='';$('p-bars').innerHTML='';return}
  const nome=(pr.value=='Todas'?'todas as regionais':pr.value)+(pcs.value=='Todos'?', todos os canais':', '+pcs.value);
+ if(SOM()){const nm=(pr.value=='Todas'?'todas as regionais':pr.value)+(pcs.value=='Todos'?', todos os segmentos de PDV':', '+pcs.value);const dr=pr.value=='Todas'?PD['Todas|Todos']:PD[pr.value+'|Todos'];
+ $('p-lead').textContent='Filtro: '+nm+'. '+nf(cur.base)+' PDVs compraram Catupiry de '+nf(cur.dist)+(cur.dist==1?' distribuidor que informa':' distribuidores que informam')+' sell out, num total de '+nf(cur.t)+' t. Nesta origem só entram os distribuidores do arquivo de sell out; a venda direta da Catupiry fica de fora.';
+ $('p-kpis').innerHTML=kpi(pc(cur.tx),'Positivação média ('+nf(cur.posm)+' PDVs por mês)')+kpi(pc(cur.txi),'Positivação só nos meses em que o distribuidor informou')+kpi(nf(cur.ipm,1),'SKUs por PDV por mês')+kpi(nf(cur.mes,1)+' de '+nf(cur.mpos,1),'Meses com compra, sobre os meses informados')+kpi(nf(cur.kgpm,1)+' kg','Volume por PDV no mês')+kpi('R$ '+nf(cur.rspm,0),'Valor por PDV no mês, sem Segalas')+kpi(nf(cur.t)+' t','Sell out no período')+kpi(dr?pc(dr.tx):'n.d.','Positivação da venda direta, para comparar')}
+ else{
  $('p-lead').textContent='Filtro: '+nome+'. '+nf(cur.base)+' pontos de entrega compraram no período, de '+nf(cur.redes)+' redes, com '+nf(cur.skus)+' produtos diferentes vendidos.';
- $('p-kpis').innerHTML=kpi(pc(cur.tx),'Positivação média ('+nf(cur.posm)+' PDVs por mês)')+kpi(nf(cur.ipm,1),'Itens por PDV por mês')+kpi(nf(cur.ir,1),'Itens por rede no período')+kpi(nf(cur.freq,1),'Pedidos por PDV por mês')+kpi(nf(cur.mes,1)+' de 11','Meses com compra por PDV')+kpi(nf(cur.vkg,1)+' kg','Volume médio por item')+kpi('R$ '+nf(cur.vrs,0),'Valor médio por item')+kpi(nf(cur.ipp,1),'Itens por PDV no período');
+ $('p-kpis').innerHTML=kpi(pc(cur.tx),'Positivação média ('+nf(cur.posm)+' PDVs por mês)')+kpi(nf(cur.ipm,1),'Itens por PDV por mês')+kpi(nf(cur.ir,1),'Itens por rede no período')+kpi(nf(cur.freq,1),'Pedidos por PDV por mês')+kpi(nf(cur.mes,1)+' de 11','Meses com compra por PDV')+kpi(nf(cur.vkg,1)+' kg','Volume médio por item')+kpi('R$ '+nf(cur.vrs,0),'Valor médio por item')+kpi(nf(cur.ipp,1),'Itens por PDV no período')}
  $('p-lsub').textContent='Pontos de entrega que compraram em cada mês, de janeiro a novembro de 2026. Linha tracejada vermelha: média de '+nf(cur.posm)+'. Maior mês: '+MO[cur.pos.indexOf(Math.max(...cur.pos))]+' ('+nf(Math.max(...cur.pos))+'); menor: '+MO[cur.pos.indexOf(Math.min(...cur.pos))]+' ('+nf(Math.min(...cur.pos))+').';
  line();bars();
- const R=rows();$('p-tsub').textContent=pv=='r'?'Cada regional com o canal escolhido no filtro ('+pcs.value+').':'Cada canal com a regional escolhida no filtro ('+pr.value+').';
- const H=[pv=='r'?'Regional':'Canal','PDVs','Positivação','PDVs por mês','Itens por PDV por mês','Itens por rede','Pedidos por PDV por mês','Meses com compra','Volume médio por item (kg)','Valor médio por item','Volume (t)'];
- const f=o=>[nf(o.base),pc(o.tx),nf(o.posm),nf(o.ipm,1),nf(o.ir,1),nf(o.freq,1),nf(o.mes,1),nf(o.vkg,1),'R$ '+nf(o.vrs,0),nf(o.t)];
- $('p-tb').innerHTML='<thead><tr>'+H.map((h,i)=>'<th'+(i?' class="r"':'')+'>'+h+'</th>').join('')+'</tr></thead><tbody>'+R.map(([n,o])=>o?'<tr><td>'+esc(n)+'</td>'+f(o).map(v=>'<td class="r">'+v+'</td>').join('')+'</tr>':'<tr><td>'+esc(n)+'</td><td class="r" colspan="10">sem vendas</td></tr>').join('')+'<tr class="tot"><td>Total do filtro</td>'+f(cur).map(v=>'<td class="r">'+v+'</td>').join('')+'</tr></tbody>'}
-[pr,pcs].forEach(e=>e.addEventListener('change',pdraw));pm.addEventListener('change',bars);
+ const R=rows();$('p-tsub').textContent=SOM()?(pv=='r'?'Cada regional com o segmento de PDV escolhido no filtro ('+(pcs.value=='Todos'?'todos':pcs.value)+'), só com o sell out dos distribuidores.':'Cada segmento de PDV com a regional escolhida no filtro ('+pr.value+'), só com o sell out dos distribuidores.'):(pv=='r'?'Cada regional com o canal escolhido no filtro ('+pcs.value+').':'Cada canal com a regional escolhida no filtro ('+pr.value+').');
+ const so=SOM(),H=so?[pv=='r'?'Regional':'Segmento do PDV','PDVs','Distribuidores','Positivação','Positivação (meses informados)','PDVs por mês','SKUs por PDV por mês','Meses com compra','Volume por PDV no mês (kg)','Valor por PDV no mês','Sell out (t)']:[pv=='r'?'Regional':'Canal','PDVs','Positivação','PDVs por mês','Itens por PDV por mês','Itens por rede','Pedidos por PDV por mês','Meses com compra','Volume médio por item (kg)','Valor médio por item','Volume (t)'];
+ const f=so?o=>[nf(o.base),nf(o.dist),pc(o.tx),pc(o.txi),nf(o.posm),nf(o.ipm,1),nf(o.mes,1),nf(o.kgpm,1),'R$ '+nf(o.rspm,0),nf(o.t)]:o=>[nf(o.base),pc(o.tx),nf(o.posm),nf(o.ipm,1),nf(o.ir,1),nf(o.freq,1),nf(o.mes,1),nf(o.vkg,1),'R$ '+nf(o.vrs,0),nf(o.t)];
+ $('p-tb').innerHTML='<thead><tr>'+H.map((h,i)=>'<th'+(i?' class="r"':'')+'>'+h+'</th>').join('')+'</tr></thead><tbody>'+R.map(([n,o])=>o?'<tr><td>'+esc(n)+'</td>'+f(o).map(v=>'<td class="r">'+v+'</td>').join('')+'</tr>':'<tr><td>'+esc(n)+'</td><td class="r" colspan="'+(H.length-1)+'">'+(so?'sem sell out':'sem vendas')+'</td></tr>').join('')+'<tr class="tot"><td>Total do filtro</td>'+f(cur).map(v=>'<td class="r">'+v+'</td>').join('')+'</tr></tbody>'}
+[pr,pcs].forEach(e=>e.addEventListener('change',pdraw));po.addEventListener('change',()=>{opts();pdraw()});pm.addEventListener('change',bars);
 document.querySelectorAll('#tab-produtividade .vw button').forEach(b=>b.addEventListener('click',()=>{pv=b.dataset.v;document.querySelectorAll('#tab-produtividade .vw button').forEach(x=>x.setAttribute('aria-pressed',x==b?'true':'false'));pdraw()}));
 pdraw();
 window.__redraw=()=>{line()};

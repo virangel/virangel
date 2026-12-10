@@ -92,7 +92,7 @@ function sumarioAD(p) {
   const itens = [
     ['Mesma base', `${fT(TOT.t)} e ${fMi(TOT.rs)} antes e depois. Sete gerências dão lugar a seis regionais e ao Food Service; o resultado da empresa só muda se a nova estrutura vender mais.`],
     ['Food Service cresce', `Passa de ${fT(fs_.a.t)} na Food Brasil para ${fT(fs_.d.t)} (${fVar(fs_.a.t, fs_.d.t)}), recebendo os indiretos DNA Food de ${fs_.ent.length} gerências. A margem vai de ${fP(pmc(fs_.a))} (${fMa(fs_.a.mc)}) para ${fP(pmc(fs_.d))} (${fMa(fs_.d.mc)}).`],
-    ['SPC é o ponto crítico', `Herda ${fT(ka.fica.t)} da Key Account, a carteira de menor margem do varejo. A Key Account tinha ${fP(pmc(ka.a))} (${fMa(ka.a.mc)}); SPC fecha com ${fP(pmc(ka.d))} (${fMa(ka.d.mc)}). O problema já existia; a nova estrutura o concentra em uma única regional.`],
+    ['SPC é o ponto crítico', `Herda ${fT(ka.fica.t)} da Key Account, a parte de menor margem, e perde para SPI a de maior. A margem em reais sobe de ${fMa(ka.a.mc)} para ${fMa(ka.d.mc)} porque a carteira cresce ${fVar(ka.a.t, ka.d.t).replace('+','')}, mas a margem por quilo cai de R$ ${nf(rkg(ka.a),2)} para R$ ${nf(rkg(ka.d),2)} e o percentual, de ${fP(pmc(ka.a))} para ${fP(pmc(ka.d))}.`],
     ['Varejo menos equilibrado', `A distância entre a maior e a menor unidade de varejo passa de ${nf(RAT_G, 1)}x para ${nf(RAT_R, 1)}x. ${NR('Sul')} perde ${fT(sul.tSai)} (${fP(sul.tSai / sul.a.t, 0)} da carteira) para o Food Service.`],
   ];
   itens.forEach((it, i) => {

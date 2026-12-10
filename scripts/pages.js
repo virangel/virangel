@@ -20,7 +20,7 @@ function cdraw(){const r=cr.value,c=cc.value,q=cq.value.trim().toUpperCase(),o=c
  const t=L.reduce((a,x)=>a+x[3],0),rs=L.reduce((a,x)=>a+x[4],0),mc=L.reduce((a,x)=>a+x[5],0),pdv=L.reduce((a,x)=>a+x[6],0);
  const redes=new Set(L.map(x=>x[2])).size;
  const byT=L.slice().sort((a,b)=>b[3]-a[3]);const top20=byT.slice(0,20).reduce((a,x)=>a+x[3],0);
- $('c-kpis').innerHTML=kpi(nf(redes),'Clientes (redes)')+kpi(nf(pdv),'Pontos de entrega')+kpi(nf(t)+' t','Volume')+kpi(mi(rs),'Faturamento')+kpi(pc(rs?mc/rs:0),'Margem estimada, R$ '+nf(kgv(mc,t),2)+'/kg')+kpi(pc(t?top20/t:0),'Volume dos 20 maiores');
+ $('c-kpis').innerHTML=kpi(nf(redes),'Clientes (redes)')+kpi(nf(pdv),'Pontos de entrega')+kpi(nf(t)+' t','Volume')+kpi(mi(rs),'Faturamento')+kpi(mi(mc),'Margem estimada, '+pc(rs?mc/rs:0)+' e R$ '+nf(kgv(mc,t),2)+'/kg')+kpi(pc(t?top20/t:0),'Volume dos 20 maiores');
  const T=L.slice(0,15),mx=Math.max(1,...T.map(key));
  $('c-topsub').textContent=L.length?'Os '+T.length+' primeiros pela ordem escolhida.':'Nenhum cliente com esse filtro.';
  const lab=o=='kg'?(x=>'R$ '+nf(kgv(x[5],x[3]),2)):o=='3'?(x=>nf(x[3])+' t'):o=='8'?(x=>nf(x[8])+' itens'):(x=>mr(x[+o]));

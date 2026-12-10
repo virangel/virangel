@@ -76,10 +76,10 @@ function capaAD(p) {
   s.addText('Estrutura comercial: antes e depois', { placeholder: 'title' });
   s.addText('Cada equipe comparada com ela mesma: o que sai, o que entra e como ficam volume, margem, canais e produtividade', { placeholder: 'body' });
   const C = p.SchemeColor;
-  [[fT(TOT.t), 'volume no período'], [fMi(TOT.rs), 'receita líquida'], [fP(TOT_MC), 'margem de contribuição'], [fK(TOT_KG), 'margem por quilo']].forEach((k, i) => {
-    const x = 0.8 + i * 1.9;
-    s.addText(k[0], { x, y: 5.5, w: 1.8, h: 0.45, fit: 'shrink', fontSize: 16, bold: true, fontFace: 'Montserrat', color: C.background1, margin: 0, isTextBox: true });
-    s.addText(k[1], { x, y: 5.95, w: 1.8, h: 0.3, fontSize: 10, color: C.accent3, margin: 0, isTextBox: true });
+  [[fT(TOT.t), 'volume no período'], [fMi(TOT.rs), 'receita líquida'], [fMa(TOT.mc), 'margem absoluta'], [fP(TOT_MC), 'margem de contribuição'], [fK(TOT_KG), 'margem por quilo']].forEach((k, i) => {
+    const x = 0.8 + i * 1.6;
+    s.addText(k[0], { x, y: 5.5, w: 1.5, h: 0.45, fit: 'shrink', fontSize: 14, bold: true, fontFace: 'Montserrat', color: C.background1, margin: 0, isTextBox: true });
+    s.addText(k[1], { x, y: 5.95, w: 1.5, h: 0.3, fontSize: 9, color: C.accent3, margin: 0, isTextBox: true });
   });
   s.addText('Base: notas fiscais de janeiro a novembro de 2026  |  Margem: resultados por gerência, outubro de 2026', { x: 0.8, y: 6.75, w: 7.4, h: 0.45, fontSize: 9, color: H.gold, margin: 0, isTextBox: true });
   s.addNotes('Deck de antes e depois. Cada gerência atual é comparada com a unidade nova que herda a maior parte da sua carteira. A base de clientes e vendas é a mesma nos dois lados: o que muda é quem atende cada carteira.');
@@ -91,8 +91,8 @@ function sumarioAD(p) {
   const s = conteudo(p, 'Abertura', 'Sumário executivo', 'A mudança não cria volume: redistribui a mesma carteira e muda a margem de cada equipe');
   const itens = [
     ['Mesma base', `${fT(TOT.t)} e ${fMi(TOT.rs)} antes e depois. Sete gerências dão lugar a seis regionais e ao Food Service; o resultado da empresa só muda se a nova estrutura vender mais.`],
-    ['Food Service cresce', `Passa de ${fT(fs_.a.t)} na Food Brasil para ${fT(fs_.d.t)} (${fVar(fs_.a.t, fs_.d.t)}), recebendo os indiretos DNA Food de ${fs_.ent.length} gerências. Margem vai de ${fP(pmc(fs_.a))} para ${fP(pmc(fs_.d))}.`],
-    ['SPC é o ponto crítico', `Concentra a carteira de menor margem: herda ${fT(ka.fica.t)} da Key Account (${fP(pmc(ka.a))}) e fecha com ${fP(pmc(ka.d))}, contra ${fP(TOT_MC)} da empresa. O problema já existia; a nova estrutura o põe em uma única regional.`],
+    ['Food Service cresce', `Passa de ${fT(fs_.a.t)} na Food Brasil para ${fT(fs_.d.t)} (${fVar(fs_.a.t, fs_.d.t)}), recebendo os indiretos DNA Food de ${fs_.ent.length} gerências. Margem vai de ${fP(pmc(fs_.a))} para ${fP(pmc(fs_.d))}; em valor absoluto, sai de ${fMa(fs_.a.mc)} para ${fMa(fs_.d.mc)}.`],
+    ['SPC é o ponto crítico', `Concentra a carteira de menor margem: herda ${fT(ka.fica.t)} da Key Account (${fP(pmc(ka.a))}, ${fMa(ka.a.mc)}) e fecha com ${fP(pmc(ka.d))} (${fMa(ka.d.mc)} de margem), contra ${fP(TOT_MC)} da empresa. O problema já existia; a nova estrutura o põe em uma única regional.`],
     ['Varejo menos equilibrado', `A distância entre a maior e a menor unidade de varejo passa de ${nf(RAT_G, 1)}x para ${nf(RAT_R, 1)}x. ${NR('Sul')} perde ${fT(sul.tSai)} (${fP(sul.tSai / sul.a.t, 0)} da carteira) para o Food Service.`],
   ];
   itens.forEach((it, i) => {
@@ -129,11 +129,11 @@ function visaoGeral(p) {
   const rows = PAR.map(([g, r]) => {
     const m = mov(g, r), a = m.a, d = m.d;
     const pior = pmc(d) < pmc(a) - 0.0005;
-    return [{ text: `${g} para ${CURTO(r)}`, options: { bold: true } }, fMi(a.rs).replace('R$ ', ''), fMi(d.rs).replace('R$ ', ''), fP(pmc(a)), { text: fP(pmc(d)), options: { bold: true, color: pmc(d) < TOT_MC ? H.red : H.navy } }, { text: fPP(pmc(a), pmc(d)), options: { color: pior ? H.red : H.ink } }, nf(rkg(a), 2), { text: nf(rkg(d), 2), options: { bold: true } }, nf(a.pdv), nf(d.pdv)];
+    return [{ text: `${g} para ${CURTO(r)}`, options: { bold: true } }, fMi(a.rs).replace('R$ ', ''), fMi(d.rs).replace('R$ ', ''), nf(a.mc / 1e6, 1), { text: nf(d.mc / 1e6, 1), options: { bold: true } }, fP(pmc(a)), { text: fP(pmc(d)), options: { bold: true, color: pmc(d) < TOT_MC ? H.red : H.navy } }, { text: fPP(pmc(a), pmc(d)), options: { color: pior ? H.red : H.ink } }, nf(rkg(a), 2), { text: nf(rkg(d), 2), options: { bold: true } }, nf(a.pdv), nf(d.pdv)];
   });
-  rows.push([{ text: 'Empresa', options: { bold: true, color: H.navy } }, fMi(TOT.rs).replace('R$ ', ''), fMi(TOT.rs).replace('R$ ', ''), fP(TOT_MC), { text: fP(TOT_MC), options: { bold: true } }, '0,0 p.p.', nf(TOT_KG, 2), { text: nf(TOT_KG, 2), options: { bold: true } }, nf(TOT.pdv), nf(TOT.pdv)].map(c => typeof c === 'object' ? { text: c.text, options: Object.assign({ fill: { color: H.cream } }, c.options) } : { text: c, options: { fill: { color: H.cream }, bold: true } }));
-  tabela(p, s, ['Equipe', 'Receita antes (mi)', 'Receita depois (mi)', '% MC antes', '% MC depois', 'Variação MC', 'R$/kg antes', 'R$/kg depois', 'PDVs antes', 'PDVs depois'], rows, 0.6, 1.7, 12.1, [2.55, 1.05, 1.05, 0.95, 0.95, 1.05, 0.95, 0.95, 1.3, 1.3], { fs: 11, rowH: 0.47 });
-  s.addText('Margem de contribuição sobre receita líquida. Em vermelho: margem depois abaixo da média da empresa, ou queda de margem em relação ao antes. PDVs: códigos com compra no período.', { x: 0.6, y: 6.5, w: 12.1, h: 0.4, fontSize: 9.5, italic: true, color: H.mute, margin: 0, isTextBox: true });
+  rows.push([{ text: 'Empresa', options: { bold: true, color: H.navy } }, fMi(TOT.rs).replace('R$ ', ''), fMi(TOT.rs).replace('R$ ', ''), nf(TOT.mc / 1e6, 1), { text: nf(TOT.mc / 1e6, 1), options: { bold: true } }, fP(TOT_MC), { text: fP(TOT_MC), options: { bold: true } }, '0,0 p.p.', nf(TOT_KG, 2), { text: nf(TOT_KG, 2), options: { bold: true } }, nf(TOT.pdv), nf(TOT.pdv)].map(c => typeof c === 'object' ? { text: c.text, options: Object.assign({ fill: { color: H.cream } }, c.options) } : { text: c, options: { fill: { color: H.cream }, bold: true } }));
+  tabela(p, s, ['Equipe', 'Receita antes (mi)', 'Receita depois (mi)', 'MC antes (R$ mi)', 'MC depois (R$ mi)', '% MC antes', '% MC depois', 'Variação MC', 'R$/kg antes', 'R$/kg depois', 'PDVs antes', 'PDVs depois'], rows, 0.6, 1.7, 12.1, [2.1, 0.95, 0.95, 0.95, 0.95, 0.85, 0.85, 0.95, 0.85, 0.85, 0.95, 0.95], { fs: 10, rowH: 0.47 });
+  s.addText('Margem de contribuição: MC em reais (absoluta) e sobre a receita líquida (%). Em vermelho: margem depois abaixo da média da empresa, ou queda de margem em relação ao antes. PDVs: códigos com compra no período.', { x: 0.6, y: 6.5, w: 12.1, h: 0.4, fontSize: 9.5, italic: true, color: H.mute, margin: 0, isTextBox: true });
 }
 
 function organogramas(p) {
@@ -153,7 +153,8 @@ function organogramas(p) {
       s.addText([
         { text: antes ? k : CURTO(k), options: { bold: true, fontSize: 11, color: food ? 'FFFFFF' : H.navy, breakLine: true, fontFace: 'Montserrat' } },
         { text: fT(u.t), options: { bold: true, fontSize: 11, color: food ? 'FFFFFF' : H.ink, breakLine: true } },
-        { text: fP(pmc(u)) + ' MC  |  ' + fK(rkg(u)).replace('/kg', ''), options: { fontSize: 8.5, color: food ? H.gold : H.mute, breakLine: true } },
+        { text: 'MC ' + fMa(u.mc), options: { fontSize: 8.5, bold: true, color: food ? H.gold : H.ink, breakLine: true } },
+        { text: fP(pmc(u)) + '  |  ' + fK(rkg(u)).replace('/kg', '') + '/kg', options: { fontSize: 8.5, color: food ? H.gold : H.mute, breakLine: true } },
         { text: nf(u.pdv) + ' PDVs', options: { fontSize: 8.5, color: food ? H.gold : H.mute } },
       ], { x: x + 0.05, y: 1.98, w: cw - 0.1, h: 1.14, align: 'center', valign: 'middle', margin: 0, isTextBox: true, fit: 'shrink' });
       s.addShape(p.ShapeType.line, { x: x + cw / 2, y: 3.15, w: 0, h: 0.15, line: { color: H.gold, width: 1.25 } });
@@ -183,10 +184,10 @@ function divisorEquipe(p, g, r, i) {
   const s = p.addSlide({ masterName: 'SECAO', sectionTitle: sec });
   s.addText(`${NOME_G(g)} para ${NR(r)}`, { placeholder: 'title' });
   s.addText(`Equipe ${i + 1} de ${PAR.length}  |  ${SUB_R[r]}`, { placeholder: 'body' });
-  [[fT(m.a.t), 'antes'], [fT(m.d.t), 'depois'], [fVar(m.a.t, m.d.t), 'variação de volume'], [fPP(pmc(m.a), pmc(m.d)), 'variação de margem']].forEach((k, j) => {
-    const x = 0.8 + j * 1.9;
-    s.addText(k[0], { x, y: 3.3, w: 1.8, h: 0.45, fit: 'shrink', fontSize: 18, bold: true, fontFace: 'Montserrat', color: 'FFFFFF', margin: 0, isTextBox: true });
-    s.addText(k[1], { x, y: 3.78, w: 1.8, h: 0.3, fontSize: 10, color: H.gold, margin: 0, isTextBox: true });
+  [[fT(m.a.t), 'antes'], [fT(m.d.t), 'depois'], [fVar(m.a.t, m.d.t), 'variação de volume'], [fPP(pmc(m.a), pmc(m.d)), 'variação de margem (%)'], [fDMa(m.a.mc, m.d.mc), 'variação de margem (R$)']].forEach((k, j) => {
+    const x = 0.8 + j * 1.65;
+    s.addText(k[0], { x, y: 3.3, w: 1.6, h: 0.45, fit: 'shrink', fontSize: 18, bold: true, fontFace: 'Montserrat', color: 'FFFFFF', margin: 0, isTextBox: true });
+    s.addText(k[1], { x, y: 3.78, w: 1.6, h: 0.3, fontSize: 9, color: H.gold, margin: 0, isTextBox: true });
   });
   return sec;
 }
@@ -220,6 +221,7 @@ function paginaPonte(p, sec, g, r) {
   const rows = [
     linha('Volume (t)', nf(a.t), nf(d.t), fVar(a.t, d.t)),
     linha('Receita (R$ mi)', nf(a.rs / 1e6, 1), nf(d.rs / 1e6, 1), fVar(a.rs, d.rs)),
+    linha('Margem (R$ mi)', nf(a.mc / 1e6, 1), nf(d.mc / 1e6, 1), fVar(a.mc, d.mc), { ruim: d.mc < a.mc - 500 }),
     linha('Margem (% MC)', fP(pmc(a)), fP(pmc(d)), fPP(pmc(a), pmc(d)), { ruim: pmc(d) < pmc(a) - 0.0005 }),
     linha('Margem por quilo', 'R$ ' + nf(rkg(a), 2), 'R$ ' + nf(rkg(d), 2), fRK(rkg(a), rkg(d)), { ruim: rkg(d) < rkg(a) - 0.005 }),
     linha('PDVs com compra', nf(a.pdv), nf(d.pdv), fVar(a.pdv, d.pdv)),
@@ -230,17 +232,17 @@ function paginaPonte(p, sec, g, r) {
     linha('Sell out distrib. (t)', nf(SOu('G', g).t), nf(SOu('R', r).t), SOu('G', g).t ? fVar(SOu('G', g).t, SOu('R', r).t) : 'novo'),
     linha('PDVs via distrib.', nf(SOu('G', g).pdv), nf(SOu('R', r).pdv), SOu('G', g).pdv ? fVar(SOu('G', g).pdv, SOu('R', r).pdv) : 'novo'),
   ];
-  tabela(p, s, ['Indicador', 'Antes', 'Depois', 'Variação'], rows, 7.55, 1.6, 5.2, [2.15, 1.0, 1.0, 1.05], { fs: 10.5, rowH: 0.355 });
+  tabela(p, s, ['Indicador', 'Antes', 'Depois', 'Variação'], rows, 7.55, 1.6, 5.2, [2.15, 1.0, 1.0, 1.05], { fs: 10, rowH: 0.33 });
   // destaque de margem do que sai e do que entra
   const mS = m.sai.reduce((o, x) => ({ rs: o.rs + x.rs, mc: o.mc + x.mc }), { rs: 0, mc: 0 });
   const mE = m.ent.reduce((o, x) => ({ rs: o.rs + x.rs, mc: o.mc + x.mc }), { rs: 0, mc: 0 });
   const partes = [];
-  if (m.tSai >= 1 && mS.rs) partes.push(`O que sai tem margem de ${fP(mS.mc / mS.rs)}`);
-  if (m.tEnt >= 1 && mE.rs) partes.push(`o que entra, ${fP(mE.mc / mE.rs)}`);
-  const txt = partes.length ? partes.join('; ') + `. A parte que permanece tem ${fP(pmc(m.fica))}.` : `A carteira permanece inteira, com margem de ${fP(pmc(m.fica))}.`;
+  if (m.tSai >= 1 && mS.rs) partes.push(`O que sai tem margem de ${fP(mS.mc / mS.rs)} (${fMa(mS.mc)})`);
+  if (m.tEnt >= 1 && mE.rs) partes.push(`o que entra, ${fP(mE.mc / mE.rs)} (${fMa(mE.mc)})`);
+  const txt = partes.length ? partes.join('; ') + `. A parte que permanece tem ${fP(pmc(m.fica))} (${fMa(m.fica.mc)}).` : `A carteira permanece inteira, com margem de ${fP(pmc(m.fica))} (${fMa(m.fica.mc)}).`;
   s.addShape(p.ShapeType.roundRect, { x: 7.55, y: 5.95, w: 5.2, h: 0.75, rectRadius: 0.06, fill: { color: H.cream }, line: { color: H.cream }, objectName: 'margem do movimento' });
   s.addText(txt.charAt(0).toUpperCase() + txt.slice(1), { x: 7.7, y: 5.98, w: 4.95, h: 0.7, fontSize: 10.5, color: H.ink, valign: 'middle', margin: 0, isTextBox: true, fit: 'shrink' });
-  s.addNotes(`${NOME_G(g)} antes: ${fT(a.t)}, ${fP(pmc(a))} de margem. ${NR(r)} depois: ${fT(d.t)}, ${fP(pmc(d))}. Saem ${fT(m.tSai)} e entram ${fT(m.tEnt)}.`);
+  s.addNotes(`${NOME_G(g)} antes: ${fT(a.t)}, ${fP(pmc(a))} de margem (${fMa(a.mc)}). ${NR(r)} depois: ${fT(d.t)}, ${fP(pmc(d))} (${fMa(d.mc)}). Saem ${fT(m.tSai)} e entram ${fT(m.tEnt)}.`);
 }
 
 function paginaCanais(p, sec, g, r) {
@@ -294,7 +296,7 @@ function decisoes(p) {
   const s = conteudo(p, 'Decisões', 'Pontos de decisão', 'Quatro decisões para aprovar a nova estrutura com segurança');
   const ka = mov('Key Account', 'SPC'), sul = mov('Sul', 'Sul'), fs_ = mov('Food Brasil', 'Food Service'), ceno = mov('CENO', 'Centro Oeste + MG');
   const itens = [
-    ['Contas nacionais em SPC', `SPC fica com ${fP(pmc(ka.d))} de margem, a menor entre as unidades. Definir se as Key Accounts Nacionais ficam em SPC ou ganham gestão própria com meta de margem.`],
+    ['Contas nacionais em SPC', `SPC fica com ${fP(pmc(ka.d))} de margem (${fMa(ka.d.mc)}), a menor entre as unidades. Definir se as Key Accounts Nacionais ficam em SPC ou ganham gestão própria com meta de margem.`],
     ['Transferência DNA Food', `Aprovar a passagem de ${fT(fs_.tEnt)} de indiretos DNA Food para o Food Service, com regra de revisão anual pelo critério de 80% da receita em FOOD.`],
     ['Metas das equipes que encolhem', `O Sul cede ${fP(sul.tSai / sul.a.t, 0)} da carteira e o Centro Oeste + MG fica com ${fP(ceno.d.t / ceno.a.t, 0)} do volume da CENO. Recalibrar metas por regional e canal antes da virada, para não cobrar a equipe por uma base que não é mais dela.`],
     ['Cronograma de transição', 'Definir data de corte das carteiras, comunicação aos clientes que mudam de atendimento e período de acompanhamento lado a lado dos indicadores.'],

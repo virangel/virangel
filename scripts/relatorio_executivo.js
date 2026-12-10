@@ -22,9 +22,9 @@ function rResumo(p) {
   const ka = mov('Key Account', 'SPC'), sul = mov('Sul', 'Sul'), fs_ = mov('Food Brasil', 'Food Service');
   const s = conteudo(p, SEC, 'Resumo executivo', 'A proposta organiza a carteira por território e por DNA, sem mudar o volume; o ganho depende de execução');
   const itens = [
-    ['Estrutura', `Sete gerências e 26 equipes passam a seis regionais territoriais e um Food Service. A base é a mesma: ${fT(TOT.t)}, ${fMi(TOT.rs)} e ${fP(TOT_MC)} de margem.`],
-    ['Food Service', `Soma a Food Brasil (${fT(fs_.a.t)}) e ${fT(fs_.tEnt)} de indiretos DNA Food: ${fT(fs_.d.t)}, ${fP(fs_.d.t / TOT.t, 0)} do volume, com ${fK(rkg(fs_.d))}, a maior margem por quilo.`],
-    ['Ponto crítico', `SPC fica com a maior carteira do varejo (${fT(ka.d.t)}) e a menor margem (${fP(pmc(ka.d))}), porque recebe as Key Accounts Nacionais entregues nos centros de distribuição de São Paulo.`],
+    ['Estrutura', `Sete gerências e 26 equipes passam a seis regionais territoriais e um Food Service. A base é a mesma: ${fT(TOT.t)}, ${fMi(TOT.rs)} e ${fP(TOT_MC)} de margem (${fMa(TOT.mc)}).`],
+    ['Food Service', `Soma a Food Brasil (${fT(fs_.a.t)}) e ${fT(fs_.tEnt)} de indiretos DNA Food: ${fT(fs_.d.t)}, ${fP(fs_.d.t / TOT.t, 0)} do volume, com ${fK(rkg(fs_.d))}, a maior margem por quilo, e ${fMa(fs_.d.mc)} de margem (antes, ${fMa(fs_.a.mc)}).`],
+    ['Ponto crítico', `SPC fica com a maior carteira do varejo (${fT(ka.d.t)}) e a menor margem (${fP(pmc(ka.d))}, ${fMa(ka.d.mc)}), porque recebe as Key Accounts Nacionais entregues nos centros de distribuição de São Paulo.`],
     ['Equilíbrio', `Entre as unidades de varejo, a distância entre a maior e a menor passa de ${nf(RAT_G, 1)}x para ${nf(RAT_R, 1)}x. Sul cede ${fP(sul.tSai / sul.a.t, 0)} da carteira ao Food Service.`],
     ['Sell out', `Os distribuidores venderam ${fT(ST.t)} a ${nf(ST.pdv)} PDVs, ${nf(ST.pdv / SO.dir.Todas, 0)} vezes a base direta, com giro de ${fP(SGIRO, 0)}. A positivação desses PDVs é de ${fP(ST.tx, 0)}, contra ${fP(SO.dirtx.Todas, 0)} na venda direta.`],
     ['Mercado', 'Volume de outubro 15,6% acima de outubro de 2025, mas set a nov caiu 1,5% contra jun a ago. Os PDVs perdidos (324 t por mês) superam os novos (201 t por mês).'],
@@ -49,8 +49,8 @@ function rOrganograma(p) {
       s.addText([
         { text: nomeF(k), options: { bold: true, fontSize: 11, color: food ? 'FFFFFF' : H.navy, breakLine: true, fontFace: 'Montserrat' } },
         { text: fT(u.t), options: { bold: true, fontSize: 11.5, color: food ? 'FFFFFF' : H.ink, breakLine: true } },
-        { text: fP(pmc(u)) + ' MC', options: { fontSize: 9.5, color: food ? H.gold : H.mute, breakLine: true } },
-        { text: fK(rkg(u)), options: { fontSize: 9.5, color: food ? H.gold : H.mute } },
+        { text: 'MC ' + fMa(u.mc), options: { fontSize: 9.5, bold: true, color: food ? H.gold : H.ink, breakLine: true } },
+        { text: fP(pmc(u)) + '  |  ' + fK(rkg(u)), options: { fontSize: 9, color: food ? H.gold : H.mute } },
       ], { x: x + 0.05, y: y + 0.45, w: cw - 0.1, h: 1.35, align: 'center', valign: 'middle', margin: 0, isTextBox: true, fit: 'shrink' });
     });
   };
@@ -69,11 +69,11 @@ function rPorEquipe(p) {
   const s = conteudo(p, SEC, 'Antes e depois por equipe', `${lista(cai)} perdem mais de 1 ponto de margem ao ceder ao Food Service os clientes de margem alta`);
   const rows = PAR.map(([g, r]) => {
     const m = mov(g, r), a = m.a, d = m.d, pior = pmc(d) < pmc(a) - 0.0005;
-    return [{ text: `${g} para ${CURTO(r)}`, options: { bold: true } }, nf(a.t), nf(m.tSai), nf(m.tEnt), { text: nf(d.t), options: { bold: true } }, fVar(a.t, d.t), fP(pmc(a)), { text: fP(pmc(d)), options: { bold: true, color: pmc(d) < TOT_MC ? H.red : H.navy } }, { text: fPP(pmc(a), pmc(d)), options: { color: pior ? H.red : H.ink } }, nf(rkg(a), 2), { text: nf(rkg(d), 2), options: { bold: true } }];
+    return [{ text: `${g} para ${CURTO(r)}`, options: { bold: true } }, nf(a.t), nf(m.tSai), nf(m.tEnt), { text: nf(d.t), options: { bold: true } }, fVar(a.t, d.t), nf(a.mc / 1e6, 1), { text: nf(d.mc / 1e6, 1), options: { bold: true } }, fP(pmc(a)), { text: fP(pmc(d)), options: { bold: true, color: pmc(d) < TOT_MC ? H.red : H.navy } }, { text: fPP(pmc(a), pmc(d)), options: { color: pior ? H.red : H.ink } }, nf(rkg(a), 2), { text: nf(rkg(d), 2), options: { bold: true } }];
   });
-  rows.push(['Empresa', nf(TOT.t), '', '', nf(TOT.t), '0%', fP(TOT_MC), fP(TOT_MC), '0,0 p.p.', nf(TOT_KG, 2), nf(TOT_KG, 2)].map((c, i) => ({ text: c, options: { bold: true, color: i ? H.ink : H.navy, fill: { color: H.cream } } })));
-  tabela(p, s, ['Equipe', 'Antes (t)', 'Sai (t)', 'Entra (t)', 'Depois (t)', 'Var. vol.', '% MC antes', '% MC depois', 'Var. MC', 'R$/kg antes', 'R$/kg depois'], rows, 0.6, 1.65, 12.1, [2.6, 0.95, 0.85, 0.85, 1.0, 0.85, 0.95, 1.0, 0.95, 1.0, 1.1], { fs: 11, rowH: 0.47 });
-  s.addText('Sai: volume que vai para outras unidades. Entra: volume que chega de outras gerências. Em vermelho: margem abaixo da média da empresa ou em queda.', { x: 0.6, y: 6.15, w: 12.1, h: 0.4, fontSize: 9.5, italic: true, color: H.mute, margin: 0, isTextBox: true });
+  rows.push(['Empresa', nf(TOT.t), '', '', nf(TOT.t), '0%', nf(TOT.mc / 1e6, 1), nf(TOT.mc / 1e6, 1), fP(TOT_MC), fP(TOT_MC), '0,0 p.p.', nf(TOT_KG, 2), nf(TOT_KG, 2)].map((c, i) => ({ text: c, options: { bold: true, color: i ? H.ink : H.navy, fill: { color: H.cream } } })));
+  tabela(p, s, ['Equipe', 'Antes (t)', 'Sai (t)', 'Entra (t)', 'Depois (t)', 'Var. vol.', 'MC antes (R$ mi)', 'MC depois (R$ mi)', '% MC antes', '% MC depois', 'Var. MC', 'R$/kg antes', 'R$/kg depois'], rows, 0.6, 1.65, 12.1, [2.1, 0.85, 0.75, 0.75, 0.85, 0.75, 0.9, 0.9, 0.85, 0.85, 0.8, 0.85, 0.9], { fs: 10, rowH: 0.47 });
+  s.addText('Sai: volume que vai para outras unidades. Entra: volume que chega de outras gerências. MC: margem de contribuição em reais e em % da receita. Em vermelho: margem abaixo da média da empresa ou em queda.', { x: 0.6, y: 6.15, w: 12.1, h: 0.4, fontSize: 9.5, italic: true, color: H.mute, margin: 0, isTextBox: true });
 }
 
 function rMatriz(p) {
@@ -86,6 +86,7 @@ function rMatriz(p) {
     return { text: nf(v), options: { fill: { color: fill }, color: f > 0.2 ? 'FFFFFF' : H.ink, bold: f > 0.2 } };
   }), { text: nf(D.G[g].t), options: { bold: true } }]);
   rows.push([{ text: 'Total', options: { bold: true, color: H.navy } }, ...cols.map(r => ({ text: nf(D.R[r].t), options: { bold: true } })), { text: nf(TOT.t), options: { bold: true } }].map(c => ({ text: c.text, options: Object.assign({ fill: { color: H.cream } }, c.options) })));
+  rows.push([{ text: 'MC depois (R$ mi)', options: { bold: true, color: H.navy } }, ...cols.map(r => ({ text: nf(D.R[r].mc / 1e6, 1), options: { bold: true } })), { text: nf(TOT.mc / 1e6, 1), options: { bold: true } }]);
   rows.push([{ text: '% MC depois', options: { bold: true, color: H.navy } }, ...cols.map(r => ({ text: fP(pmc(D.R[r])), options: { color: pmc(D.R[r]) < TOT_MC ? H.red : H.ink, bold: true } })), { text: fP(TOT_MC), options: { bold: true } }]);
   tabela(p, s, ['Gerência atual', ...cols.map(r => CURTO(r).replace('Centro Oeste + MG', 'CO + MG')), 'Total'], rows, 0.6, 1.65, 12.1, [2.3, ...cols.map(() => 1.2), 1.4], { fs: 11, rowH: 0.42 });
   s.addText('Volume em toneladas, janeiro a novembro de 2026. Quanto mais escura a célula, maior o volume que migra.', { x: 0.6, y: 6.3, w: 12.1, h: 0.3, fontSize: 9.5, italic: true, color: H.mute, margin: 0, isTextBox: true });
@@ -97,8 +98,8 @@ function rDNA(p) {
   const s = conteudo(p, SEC, 'DNA Distribuidor', `${fT(df.t)} de indiretos DNA Food passam ao Food Service com ${fK(rkg(df))}; o DNA Varejo fica nas regionais`);
   const cards = [
     [fT(ind.t), 'Indiretos', `${fP(ind.t / TOT.t, 0)} do volume da empresa`],
-    [fT(df.t), 'DNA Food', `${fP(pmc(df))} de MC, ${fK(rkg(df))}`],
-    [fT(dv.t), 'DNA Varejo', `${fP(pmc(dv))} de MC, ${fK(rkg(dv))}`],
+    [fT(df.t), 'DNA Food', `${fMa(df.mc)} de MC, ${fP(pmc(df))}, ${fK(rkg(df))}`],
+    [fT(dv.t), 'DNA Varejo', `${fMa(dv.mc)} de MC, ${fP(pmc(dv))}, ${fK(rkg(dv))}`],
     ['2.393 t', 'Fronteira de 60% a 80%', '23 clientes para revisar'],
   ];
   cards.forEach((c, i) => card(p, s, 0.6 + i * 3.06, 1.65, 2.9, 1.35, c[0], c[1], c[2], { size: 22, dark: i === 1 }));
@@ -108,9 +109,9 @@ function rDNA(p) {
     ['Proposta sem DNA', 12773, 7.21, 6126, 2321, 2.6, 0.110],
     ['Proposta com DNA', 15659, 7.45, 6077, 1938, 3.1, 0.109],
   ];
-  const rows = C.map((c, i) => [{ text: c[0], options: { bold: true, color: i === 2 ? H.navy : H.ink } }, nf(c[1]), 'R$ ' + nf(c[2], 2), nf(c[3]), nf(c[4]), { text: nf(c[5], 1) + 'x', options: { bold: true, color: i === 2 ? H.red : H.ink } }, fP(c[6])]);
-  tabela(p, s, ['Cenário', 'Food (t)', 'Food R$/kg', 'Maior varejo (t)', 'Menor varejo (t)', 'Maior / menor', 'Menor % MC'], rows, 0.6, 3.6, 12.1, [3.1, 1.3, 1.4, 1.65, 1.65, 1.5, 1.5], { fs: 12, rowH: 0.45 });
-  s.addText(`Sul é a regional mais afetada: ${fT(1221)} (28% do volume) vão para o Food Service, e a margem cai de R$ 6,47 para R$ 5,81 por kg.`, { x: 0.6, y: 5.6, w: 12.1, h: 0.5, fontSize: 12, bold: true, color: H.red, margin: 0, isTextBox: true });
+  const rows = C.map((c, i) => [{ text: c[0], options: { bold: true, color: i === 2 ? H.navy : H.ink } }, nf(c[1]), nf(c[1] * c[2] / 1000, 1), 'R$ ' + nf(c[2], 2), nf(c[3]), nf(c[4]), { text: nf(c[5], 1) + 'x', options: { bold: true, color: i === 2 ? H.red : H.ink } }, fP(c[6])]);
+  tabela(p, s, ['Cenário', 'Food (t)', 'Food MC (R$ mi)', 'Food R$/kg', 'Maior varejo (t)', 'Menor varejo (t)', 'Maior / menor', 'Menor % MC'], rows, 0.6, 3.6, 12.1, [2.6, 1.1, 1.45, 1.3, 1.5, 1.5, 1.3, 1.35], { fs: 12, rowH: 0.45 });
+  s.addText((() => { const su = mov('Sul', 'Sul'); return `Sul é a regional mais afetada: ${fT(1221)} (28% do volume) vão para o Food Service; a margem cai de R$ 6,47 para R$ 5,81 por kg e, em valor absoluto, de ${fMa(su.a.mc)} para ${fMa(su.d.mc)}.`; })(), { x: 0.6, y: 5.6, w: 12.1, h: 0.5, fontSize: 12, bold: true, color: H.red, margin: 0, isTextBox: true });
 }
 
 function rCanais(p) {
@@ -132,7 +133,7 @@ function rCanais(p) {
   const kaT = RK.reduce((s_, r) => s_ + val(D.R[r], 'Key Accounts Nacionais'), 0), kaS = D.R.SPC.canais.find(c => c.CanalNovo === 'Key Accounts Nacionais');
   const outR = RKV.reduce((s_, k) => s_ + outros(D.R[k]) + val(D.R[k], 'Rota Food Service'), 0), totR = RKV.reduce((s_, k) => s_ + D.R[k].t, 0);
   const notas = [
-    ['Key Accounts Nacionais', `${fP(kaS.t / kaT, 0)} do volume do canal cai em SPC, com margem de ${fP(pmc(kaS))} nessa carteira.`],
+    ['Key Accounts Nacionais', `${fP(kaS.t / kaT, 0)} do volume do canal cai em SPC, com margem de ${fP(pmc(kaS))} (${fMa(kaS.mc)}) nessa carteira.`],
     ['Fora dos cinco canais', `${fT(outR)} nas regionais (${fP(outR / totR, 1)}). O Atacado é a maior parte: decidir se vira canal ou entra em Distribuidores.`],
     ['Food Service', `Distribuidores (${fT(val(D.R['Food Service'], 'Distribuidores'))}) e Rota Food Service (${fT(val(D.R['Food Service'], 'Rota Food Service'))}): outra lógica de canal e metas próprias.`],
   ];
@@ -174,7 +175,7 @@ function rLeitura(p) {
   const s = conteudo(p, SEC, 'Leitura comercial', 'Oito perguntas do negócio: duas não têm resposta com as bases atuais (meta e atendimento)');
   const L = [
     ['Receita e volume', 'Out/26 contra out/25: volume +15,6% e receita bruta +19,3%. Set a nov contra jun a ago: volume -1,5%. Sem orçamento na base, não há leitura contra meta.', 1],
-    ['Margem', 'Distribuidores gera R$ 101,8 mi de margem (41%). Maior descompasso: WM (WMART-SAMS) Sudeste, 1.162 t a R$ 0,57/kg.'],
+    ['Margem', 'Distribuidores gera R$ 101,8 mi de margem (41%). Maior descompasso: WM (WMART-SAMS) Sudeste, 1.162 t a R$ 0,57/kg, cerca de R$ 0,7 mi de margem.'],
     ['Preço por kg', 'De R$ 33,20 para R$ 32,86/kg: metade preço no mesmo SKU, metade mix. Descontos de 5,1% da receita bruta em outubro.'],
     ['Clientes ativos', '9.055 PDVs compraram no ano e 1.633 estão fora do ciclo habitual. Os novos (201 t/mês) não compensam os perdidos (324 t/mês).'],
     ['Frequência', 'Pedidos por PDV ao mês caíram 5,9% e o pedido cresceu 6,5% em quilos. O tema é negociação e mix por pedido.'],
@@ -198,7 +199,7 @@ function rAtencao(p) {
   const L = [
     ['Key Accounts Nacionais por endereço', `SPC recebe ${fT(ka.t)} de contas que ela não negocia, entregues nos centros de distribuição de São Paulo. Alternativa: gestor de contas nacional e execução em loja pela regional.`],
     ['Regionais desequilibradas', `SPC com ${fT(D.R.SPC.t)} e Centro Oeste + MG com ${fT(D.R['Centro Oeste + MG'].t)} (${nf(RAT_R, 1)}x). Sem as Key Accounts Nacionais, SPC cai para 4.447 t, perto de SPI e Rio de Janeiro.`],
-    ['Atacado sem canal definido', '352 t de Atacado ficam nas regionais, com R$ 5,15/kg. Decidir se vira um sexto canal ou entra em Distribuidores ou Cash & Carry Regional.'],
+    ['Atacado sem canal definido', '352 t de Atacado ficam nas regionais, com margem de R$ 5,15/kg, R$ 1,8 mi no período. Decidir se vira um sexto canal ou entra em Distribuidores ou Cash & Carry Regional.'],
     ['Margem é estimativa', 'A base de resultados cobre só outubro de 2026; o R$/kg de outubro foi aplicado a todos os meses. Variações de preço, desconto e custo no ano não estão capturadas.'],
   ];
   L.forEach((it, i) => {

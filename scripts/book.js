@@ -161,7 +161,7 @@ function sumario(p, secao) {
     ['Tamanho da operação', `${fT(TOT.t)} e ${fMi(TOT.rs)} de receita entre janeiro e novembro, com margem de ${fP(TOT_MC)} (${fMa(TOT.mc)}; ${fK(TOT_KG)}).`],
     ['Antes e depois', `Sete gerências dão lugar a seis regionais territoriais e ao Food Service, que soma a Food Brasil e os indiretos DNA Food (${fT(D.R['Food Service'].t)}). No varejo, a distância entre a maior e a menor unidade passa de ${nf(RAT_G, 1)}x para ${nf(RAT_R, 1)}x.`],
     ['Ponto de decisão', `${fP(kaPct, 1)} do volume de Key Accounts Nacionais cai em SPC pelos centros de distribuição, com margem de ${fP(pmc(kaSPC))} (${fMa(kaSPC.mc)}). SPC fica com a maior carteira e a menor margem (${fP(pmc(D.R.SPC))}, ${fMa(D.R.SPC.mc)}).`],
-    ['Produtividade', `${freqMin.map(r => NOME_R[r].replace('Regional ', '')).join(' e ')} têm a menor frequência de compra (${nf(D.R[freqMin[0]].prod.freq, 1)} pedidos por PDV ao mês, contra ${nf(PT.freq, 1)} da empresa).`],
+    ['Produtividade', `${freqMin.map(r => NOME_R[r].replace('Regional ', '')).join(' e ')} têm a menor frequência de compra (${nf(D.R[freqMin[0]].prod.freq, 1)} pedidos por PDV ao mês).`],
   ];
   itens.forEach((it, i) => {
     const y = 1.75 + i * 1.25;
@@ -228,10 +228,10 @@ function comparativo(p, secao, tipo) {
   const nova = tipo === 'nova';
   const keys = nova ? RK : GK, U = k => nova ? D.R[k] : D.G[k];
   const s = conteudo(p, secao, 'Indicadores por unidade', nova ? 'Comparativo das regionais: margem por quilo varia de ' + nf(Math.min(...RK.map(k => rkg(D.R[k]))), 2) + ' a ' + nf(Math.max(...RK.map(k => rkg(D.R[k]))), 2) + ' R$/kg' : 'Comparativo das gerências: Key Account tem a menor margem por quilo da estrutura atual');
-  const rows = keys.map(k => { const u = U(k), pr = u.prod; return [{ text: nova ? NOME_R[k].replace('Regional ', '') : k, options: { bold: true } }, nf(u.t), nf(u.t / TOT.t * 100, 1) + '%', nf(u.rs / 1e6, 1), nf(u.mc / 1e6, 1), { text: fP(pmc(u)), options: { color: pmc(u) < TOT_MC ? H.red : H.ink, bold: pmc(u) < TOT_MC } }, nf(rkg(u), 2), nf(u.pdv), nf(u.cli), fP(pr.tx), nf(pr.ipm, 1), nf(pr.freq, 1)]; });
+  const rows = keys.map(k => { const u = U(k), pr = u.prod; return [{ text: nova ? NOME_R[k].replace('Regional ', '') : k, options: { bold: true } }, nf(u.t), nf(u.t / TOT.t * 100, 1) + '%', nf(u.rs / 1e6, 1), nf(u.mc / 1e6, 1), fP(pmc(u)), nf(rkg(u), 2), nf(u.pdv), nf(u.cli), fP(pr.tx), nf(pr.ipm, 1), nf(pr.freq, 1)]; });
   rows.push([{ text: 'Total', options: { bold: true } }, nf(TOT.t), '100,0%', nf(TOT.rs / 1e6, 1), nf(TOT.mc / 1e6, 1), fP(TOT_MC), nf(TOT_KG, 2), nf(TOT.pdv), '', fP(PT.tx), nf(PT.ipm, 1), nf(PT.freq, 1)].map(c => typeof c === 'object' ? c : { text: c, options: { bold: true } }));
   tabela(p, s, [nova ? 'Regional' : 'Gerência', 'Volume (t)', '% vol.', 'Receita (R$ mi)', 'MC (R$ mi)', '% MC', 'R$/kg', 'PDVs', 'Clientes', 'Positivação', 'Itens/PDV mês', 'Pedidos/PDV mês'], rows, 0.6, 1.75, 12.1, [2.0, 0.95, 0.7, 1.05, 0.95, 0.8, 0.75, 0.75, 0.85, 1.0, 1.1, 1.2], { fs: 10.5, rowH: 0.42 });
-  s.addText('Margem abaixo da média da empresa destacada em vermelho. Positivação: média mensal de PDVs com compra sobre a base de PDVs que compraram no período.', { x: 0.6, y: 5.95, w: 12.1, h: 0.5, fontSize: 10.5, italic: true, color: H.mute, margin: 0, isTextBox: true });
+  s.addText('Positivação: média mensal de PDVs com compra sobre a base de PDVs que compraram no período.', { x: 0.6, y: 5.95, w: 12.1, h: 0.5, fontSize: 10.5, italic: true, color: H.mute, margin: 0, isTextBox: true });
 }
 
 // ---------- slides por unidade ----------
@@ -239,15 +239,14 @@ function divisor(p, secao, nome, sub, u) {
   const s = p.addSlide({ masterName: 'SECAO', sectionTitle: secao });
   s.addText(nome, { placeholder: 'title' });
   s.addText(sub + '  |  UFs: ' + (u.ufs.length > 12 ? u.ufs.length + ' estados' : u.ufs.join(', ')), { placeholder: 'body' });
-  const k = [[fT(u.t), 'volume', fP(u.t / TOT.t) + ' do total'], [fMi(u.rs), 'receita', fP(u.rs / TOT.rs) + ' do total'], [fMa(u.mc), 'margem de contribuição', fP(pmc(u)) + ' da receita; empresa: ' + fP(TOT_MC)], [fK(rkg(u)), 'margem por quilo', 'empresa: ' + fK(TOT_KG)], [nf(u.pdv), 'PDVs ativos', nf(u.cli) + ' clientes']];
+  const k = [[fT(u.t), 'volume', fP(u.t / TOT.t) + ' do total'], [fMi(u.rs), 'receita', fP(u.rs / TOT.rs) + ' do total'], [fMa(u.mc), 'margem de contribuição', fP(pmc(u)) + ' da receita'], [fK(rkg(u)), 'margem por quilo', 'sobre ' + fT(u.t) + ' vendidas'], [nf(u.pdv), 'PDVs ativos', nf(u.cli) + ' clientes']];
   k.forEach((c, i) => {
     const x = 0.8 + (i % 3) * 2.5, y = i < 3 ? 3.1 : 4.45;
     s.addText(c[0], { x, y, w: 2.35, h: 0.6, fontSize: 22, bold: true, fontFace: 'Montserrat', color: 'FFFFFF', margin: 0, isTextBox: true, fit: 'shrink' });
     s.addText(c[1], { x, y: y + 0.6, w: 2.35, h: 0.3, fontSize: 12, bold: true, color: H.cream, margin: 0, isTextBox: true });
     s.addText(c[2], { x, y: y + 0.88, w: 2.35, h: 0.3, fontSize: 10, color: H.gold, margin: 0, isTextBox: true });
   });
-  const flag = pmc(u) < TOT_MC;
-  s.addText((flag ? 'Margem abaixo da média da empresa. ' : 'Margem acima da média da empresa. ') + `Concentração: os 10 maiores clientes somam ${fP(u.top10share, 0)} do volume.`, { x: 0.8, y: 5.85, w: 7.4, h: 0.7, fontSize: 12, italic: true, color: flag ? 'F6C9B8' : H.cream, margin: 0, isTextBox: true });
+  s.addText(`Concentração: os 10 maiores clientes somam ${fP(u.top10share, 0)} do volume.`, { x: 0.8, y: 5.85, w: 7.4, h: 0.7, fontSize: 12, italic: true, color: H.cream, margin: 0, isTextBox: true });
 }
 
 function canais(p, secao, nome, u) {
@@ -255,23 +254,22 @@ function canais(p, secao, nome, u) {
   const top = cs[0];
   const s = conteudo(p, secao, nome + '  |  Canais', `${clean(top.CanalNovo)} responde por ${fP(top.t / u.t, 0)} do volume, com margem de ${fK(rkg(top))} (${fMa(top.mc)})`);
   barras(p, s, cs.map(c => clean(c.CanalNovo)), cs.map(c => Math.round(c.t)), 0.4, 1.65, 4.9, 4.9, { objectName: 'volume por canal' });
-  const rows = cs.map(c => [{ text: clean(c.CanalNovo), options: { bold: CANAIS5.includes(c.CanalNovo) } }, nf(c.t), fP(c.t / u.t), nf(c.rs / 1e6, 1), nf(c.mc / 1e6, 1), { text: fP(pmc(c)), options: { color: pmc(c) < TOT_MC ? H.red : H.ink } }, nf(rkg(c), 2), nf(c.pdv), nf(c.cli)]);
+  const rows = cs.map(c => [{ text: clean(c.CanalNovo), options: { bold: CANAIS5.includes(c.CanalNovo) } }, nf(c.t), fP(c.t / u.t), nf(c.rs / 1e6, 1), nf(c.mc / 1e6, 1), fP(pmc(c)), nf(rkg(c), 2), nf(c.pdv), nf(c.cli)]);
   rows.push([{ text: 'Total', options: { bold: true } }, ...[nf(u.t), '100,0%', nf(u.rs / 1e6, 1), nf(u.mc / 1e6, 1), fP(pmc(u)), nf(rkg(u), 2), nf(u.pdv), nf(u.cli)].map(t => ({ text: t, options: { bold: true } }))]);
   tabela(p, s, ['Canal', 'Volume (t)', '% vol.', 'R$ mi', 'MC R$ mi', '% MC', 'R$/kg', 'PDVs', 'Clientes'], rows, 5.5, 1.75, 7.25, [1.85, 0.85, 0.65, 0.7, 0.75, 0.65, 0.6, 0.55, 0.65], { fs: 10.5, rowH: Math.min(0.42, 4.4 / (rows.length + 1)) });
-  s.addText('Margem abaixo da média da empresa em vermelho. Os cinco canais principais aparecem em negrito.', { x: 5.5, y: 6.6, w: 7.25, h: 0.3, fontSize: 9.5, italic: true, color: H.mute, margin: 0, isTextBox: true });
+  s.addText('Os cinco canais principais aparecem em negrito.', { x: 5.5, y: 6.6, w: 7.25, h: 0.3, fontSize: 9.5, italic: true, color: H.mute, margin: 0, isTextBox: true });
 }
 
 function produtividade(p, secao, nome, u) {
   const pr = u.prod;
-  const s = conteudo(p, secao, nome + '  |  Produtividade', `Frequência de ${nf(pr.freq, 1)} pedidos por PDV ao mês e ${nf(pr.ipm, 1)} itens por PDV, contra ${nf(PT.freq, 1)} e ${nf(PT.ipm, 1)} da empresa`);
-  const cmp = (v, t, d, suf = '') => { const dif = v / t - 1; return `empresa: ${nf(t, d)}${suf}  |  ${dif >= 0 ? '+' : ''}${nf(dif * 100, 0)}%`; };
+  const s = conteudo(p, secao, nome + '  |  Produtividade', `Frequência de ${nf(pr.freq, 1)} pedidos por PDV ao mês e ${nf(pr.ipm, 1)} itens por PDV, com ${fP(pr.tx, 0)} de positivação`);
   const ks = [
-    [fP(pr.tx), 'Positivação mensal', `${nf(pr.posm, 0)} de ${nf(pr.base)} PDVs  |  empresa: ${fP(PT.tx)}`],
-    [nf(pr.ipm, 1), 'Itens por PDV no mês', cmp(pr.ipm, PT.ipm, 1)],
-    [nf(pr.ir, 1), 'Itens por rede', cmp(pr.ir, PT.ir, 1)],
-    [nf(pr.freq, 1), 'Pedidos por PDV no mês', cmp(pr.freq, PT.freq, 1)],
-    [nf(pr.vkg, 1) + ' kg', 'Volume médio por item', cmp(pr.vkg, PT.vkg, 1, ' kg')],
-    ['R$ ' + nf(pr.vrs, 0), 'Valor médio por item', cmp(pr.vrs, PT.vrs, 0).replace('empresa: ', 'empresa: R$ ')],
+    [fP(pr.tx), 'Positivação mensal', `${nf(pr.posm, 0)} de ${nf(pr.base)} PDVs`],
+    [nf(pr.ipm, 1), 'Itens por PDV no mês', `${nf(pr.ipp, 1)} itens por PDV no período`],
+    [nf(pr.ir, 1), 'Itens por rede', `${nf(pr.redes)} redes`],
+    [nf(pr.freq, 1), 'Pedidos por PDV no mês', `${nf(pr.mes, 1)} meses com compra, de 11`],
+    [nf(pr.vkg, 1) + ' kg', 'Volume médio por item', `${nf(pr.t)} t no período`],
+    ['R$ ' + nf(pr.vrs, 0), 'Valor médio por item', `${fMi(pr.rs)} no período`],
   ];
   ks.forEach((k, i) => { const c = i % 2, r = Math.floor(i / 2); card(p, s, 0.6 + c * 2.95, 1.7 + r * 1.65, 2.8, 1.5, k[0], k[1], k[2], { size: 24 }); });
   s.addChart(p.ChartType.line, [{ name: 'PDVs positivados', labels: MESES, values: pr.pos }], {
@@ -285,9 +283,9 @@ function produtividade(p, secao, nome, u) {
 
 function topClientes(p, secao, nome, u) {
   const s = conteudo(p, secao, nome + '  |  Principais clientes', `Os 10 maiores clientes concentram ${fP(u.top10share, 0)} do volume da unidade`);
-  const rows = u.top.map((c, i) => [{ text: `${i + 1}. ${clean(c.Cliente)}`, options: { bold: i < 3 } }, { text: clean(c.CanalNovo), options: { align: 'left' } }, { text: c.ufs, options: { align: 'left' } }, nf(c.t), fP(c.t / u.t), nf(c.rs / 1e6, 1), nf(c.mc / 1e6, 1), { text: fP(pmc(c)), options: { color: pmc(c) < TOT_MC ? H.red : H.ink } }, nf(rkg(c), 2), nf(c.pdv)]);
+  const rows = u.top.map((c, i) => [{ text: `${i + 1}. ${clean(c.Cliente)}`, options: { bold: i < 3 } }, { text: clean(c.CanalNovo), options: { align: 'left' } }, { text: c.ufs, options: { align: 'left' } }, nf(c.t), fP(c.t / u.t), nf(c.rs / 1e6, 1), nf(c.mc / 1e6, 1), fP(pmc(c)), nf(rkg(c), 2), nf(c.pdv)]);
   tabela(p, s, ['Cliente', 'Canal', 'UFs', 'Volume (t)', '% vol.', 'R$ mi', 'MC R$ mi', '% MC', 'R$/kg', 'PDVs'], rows, 0.6, 1.7, 12.1, [3.1, 2.0, 1.2, 1.0, 0.75, 0.85, 0.9, 0.8, 0.7, 0.8], { fs: 11, rowH: 0.41, left: [1, 2] });
-  s.addText('Cliente: grupo econômico, ou nome fantasia quando não há grupo. Margem abaixo da média da empresa em vermelho.', { x: 0.6, y: 6.4, w: 12.1, h: 0.3, fontSize: 9.5, italic: true, color: H.mute, margin: 0, isTextBox: true });
+  s.addText('Cliente: grupo econômico, ou nome fantasia quando não há grupo.', { x: 0.6, y: 6.4, w: 12.1, h: 0.3, fontSize: 9.5, italic: true, color: H.mute, margin: 0, isTextBox: true });
 }
 
 function origem(p, secao, r) {
@@ -296,7 +294,7 @@ function origem(p, secao, r) {
   const s = conteudo(p, secao, nome.replace('Regional ', '') + '  |  Antes da mudança', og.length === 1 ? `Toda a carteira vem da ${NOME_G(og[0].G)}: a mudança é de nome e escopo, não de carteira` : `A regional junta carteiras de ${og.length} gerências; ${NOME_G(og[0].G)} entrega ${fP(og[0].t / u.t, 0)} do volume`);
   barras(p, s, og.map(o => NOME_G(o.G)), og.map(o => Math.round(o.t)), 0.4, 1.65, 4.9, Math.min(4.9, 1.2 + og.length * 0.75), { colors: [H.steel], objectName: 'origem por gerencia' });
   const oe = u.origemE.slice().sort((a, b) => b.t - a.t).filter(e => e.t > 0.5).slice(0, 10);
-  const rows = oe.map(e => [e.G, { text: e.E, options: { align: 'left' } }, nf(e.t), fP(e.t / u.t), nf(e.mc / 1e6, 1), { text: fP(pmc(e)), options: { color: pmc(e) < TOT_MC ? H.red : H.ink } }, nf(rkg(e), 2)]);
+  const rows = oe.map(e => [e.G, { text: e.E, options: { align: 'left' } }, nf(e.t), fP(e.t / u.t), nf(e.mc / 1e6, 1), fP(pmc(e)), nf(rkg(e), 2)]);
   tabela(p, s, ['Gerência atual', 'Equipe atual', 'Volume (t)', '% da regional', 'MC R$ mi', '% MC', 'R$/kg'], rows, 5.5, 1.75, 7.25, [1.4, 2.2, 0.85, 0.95, 0.7, 0.6, 0.55], { fs: 10.5, rowH: 0.38, left: [1] });
   s.addText('Equipes de origem com volume transferido para esta regional, janeiro a novembro de 2026.', { x: 5.5, y: 6.6, w: 7.25, h: 0.3, fontSize: 9.5, italic: true, color: H.mute, margin: 0, isTextBox: true });
 }
@@ -306,7 +304,7 @@ function equipes(p, secao, g) {
   const eq = u.equipes.slice().sort((a, b) => b.t - a.t);
   const s = conteudo(p, secao, g + '  |  Equipes hoje', `${eq.length} equipes; ${clean(eq[0].E)} responde por ${fP(eq[0].t / u.t, 0)} do volume da gerência`);
   barras(p, s, eq.map(e => e.E), eq.map(e => Math.round(e.t)), 0.4, 1.65, 4.9, Math.min(4.9, 1.2 + eq.length * 0.8), { colors: [H.steel], objectName: 'volume por equipe' });
-  const rows = eq.map(e => [{ text: e.E, options: { bold: true } }, nf(e.t), fP(e.t / u.t), nf(e.rs / 1e6, 1), nf(e.mc / 1e6, 1), { text: fP(pmc(e)), options: { color: pmc(e) < TOT_MC ? H.red : H.ink } }, nf(rkg(e), 2), nf(e.pdv), nf(e.cli)]);
+  const rows = eq.map(e => [{ text: e.E, options: { bold: true } }, nf(e.t), fP(e.t / u.t), nf(e.rs / 1e6, 1), nf(e.mc / 1e6, 1), fP(pmc(e)), nf(rkg(e), 2), nf(e.pdv), nf(e.cli)]);
   rows.push([{ text: 'Total', options: { bold: true } }, ...[nf(u.t), '100,0%', nf(u.rs / 1e6, 1), nf(u.mc / 1e6, 1), fP(pmc(u)), nf(rkg(u), 2), nf(u.pdv), nf(u.cli)].map(t => ({ text: t, options: { bold: true } }))]);
   tabela(p, s, ['Equipe', 'Volume (t)', '% vol.', 'R$ mi', 'MC R$ mi', '% MC', 'R$/kg', 'PDVs', 'Clientes'], rows, 5.5, 1.75, 7.25, [1.85, 0.85, 0.65, 0.7, 0.75, 0.65, 0.6, 0.55, 0.65], { fs: 10.5, rowH: 0.42 });
 }
@@ -316,7 +314,7 @@ function destino(p, secao, g) {
   const ds = u.destino.slice().filter(d => d.t > 0.5).sort((a, b) => b.t - a.t);
   const s = conteudo(p, secao, g + '  |  Depois da mudança', ds.length === 1 ? `Toda a carteira vai para ${PARA(ds[0].R)}` : `A carteira se divide em ${ds.length} unidades; ${fP(ds[0].t / u.t, 0)} vai para ${PARA(ds[0].R)}`);
   barras(p, s, ds.map(d => NOME_R[d.R].replace('Regional ', '')), ds.map(d => Math.round(d.t)), 0.4, 1.65, 5.6, Math.min(4.9, 1.2 + ds.length * 0.8), { colors: [H.navy], objectName: 'destino por regional' });
-  const rows = ds.map(d => [{ text: NOME_R[d.R], options: { bold: true } }, nf(d.t), fP(d.t / u.t), nf(d.rs / 1e6, 1), nf(d.mc / 1e6, 1), { text: fP(pmc(d)), options: { color: pmc(d) < TOT_MC ? H.red : H.ink } }, nf(rkg(d), 2), fP(d.t / D.R[d.R].t)]);
+  const rows = ds.map(d => [{ text: NOME_R[d.R], options: { bold: true } }, nf(d.t), fP(d.t / u.t), nf(d.rs / 1e6, 1), nf(d.mc / 1e6, 1), fP(pmc(d)), nf(rkg(d), 2), fP(d.t / D.R[d.R].t)]);
   tabela(p, s, ['Unidade nova', 'Volume (t)', '% da gerência', 'R$ mi', 'MC R$ mi', '% MC', 'R$/kg', '% da unidade'], rows, 6.2, 1.75, 6.55, [1.95, 0.8, 0.8, 0.6, 0.7, 0.6, 0.5, 0.6], { fs: 10.5, rowH: 0.42 });
   s.addText('% da unidade: participação deste volume no total da unidade que o recebe.', { x: 6.2, y: 1.85 + (rows.length + 1) * 0.42 + 0.1, w: 6.55, h: 0.3, fontSize: 9.5, italic: true, color: H.mute, margin: 0, isTextBox: true });
 }
@@ -327,16 +325,12 @@ function atencao(p, secao, nome, u, extra) {
   const piorC = cs.filter(c => c.t / u.t > 0.05).sort((a, b) => rkg(a) - rkg(b))[0];
   const melhorC = cs.filter(c => c.t / u.t > 0.03).sort((a, b) => rkg(b) - rkg(a))[0];
   const m = pmc(u);
-  pts.push(m < TOT_MC
-    ? ['Margem', `Margem de ${fP(m)} (${fMa(u.mc)}; ${fK(rkg(u))}), abaixo da média de ${fP(TOT_MC)}. O canal que mais pesa é ${clean(piorC.CanalNovo)}, a ${fK(rkg(piorC))} (${fMa(piorC.mc)}) com ${fP(piorC.t / u.t, 0)} do volume.`, true]
-    : ['Margem', `Margem de ${fP(m)} (${fMa(u.mc)}; ${fK(rkg(u))}), acima da média de ${fP(TOT_MC)}. Proteger ${clean(melhorC.CanalNovo)}, que entrega ${fK(rkg(melhorC))} (${fMa(melhorC.mc)}).`, false]);
+  pts.push(['Margem', `Margem de ${fP(m)} (${fMa(u.mc)}; ${fK(rkg(u))}).` + (piorC && melhorC && piorC !== melhorC ? ` O canal de menor margem por quilo é ${clean(piorC.CanalNovo)}, a ${fK(rkg(piorC))} (${fMa(piorC.mc)}) com ${fP(piorC.t / u.t, 0)} do volume; proteger ${clean(melhorC.CanalNovo)}, que entrega ${fK(rkg(melhorC))} (${fMa(melhorC.mc)}).` : ''), false]);
   pts.push(u.top10share > 0.7
     ? ['Concentração', `Os 10 maiores clientes somam ${fP(u.top10share, 0)} do volume; ${clean(u.top[0].Cliente)} sozinho responde por ${fP(u.top[0].t / u.t, 0)}. Perda de um grande cliente afeta a unidade inteira.`, true]
     : ['Concentração', `Carteira pulverizada: os 10 maiores clientes somam ${fP(u.top10share, 0)} do volume. Exige cobertura de campo e rotina de visitas bem dimensionadas.`, false]);
   const pr = u.prod;
-  pts.push(pr.freq < PT.freq
-    ? ['Frequência', `${nf(pr.freq, 1)} pedidos por PDV ao mês, abaixo dos ${nf(PT.freq, 1)} da empresa. Há espaço para aumentar a recorrência com roteiro e televendas.`, true]
-    : ['Frequência', `${nf(pr.freq, 1)} pedidos por PDV ao mês, acima dos ${nf(PT.freq, 1)} da empresa. O desafio é ampliar o sortimento: ${nf(pr.ipm, 1)} itens por PDV ao mês.`, false]);
+  pts.push(['Frequência', `${nf(pr.freq, 1)} pedidos e ${nf(pr.ipm, 1)} itens por PDV ao mês, com ${fP(pr.tx, 0)} de positivação. Acompanhar recorrência e sortimento da carteira com roteiro e televendas.`, false]);
   if (extra) pts.push(extra);
   const s = conteudo(p, secao, nome + '  |  Pontos de atenção', 'O que a gestão da unidade precisa acompanhar a partir da mudança');
   const n = pts.length, w = (12.1 - (n - 1) * 0.25) / n;
@@ -537,7 +531,7 @@ function secaoDNA(p) {
   const mr = G6.map(g => { let tt = 0; return [{ text: NOME_G(g), options: { bold: true } }, ...D7.map(r => { const v = (DX.mat[g][r] || {}).t || 0; tt += v; const [f, c] = sh(v, r === 'Food Service'); return { text: v >= 0.5 ? nf(v) : '', options: { fill: { color: f }, color: c, align: 'center' } }; }), { text: nf(tt), options: { bold: true } }]; });
   mr.push([{ text: 'Total depois', options: { bold: true } }, ...DX.dep.map(d => ({ text: nf(d.t), options: { bold: true, align: 'center' } })), { text: nf(TOT.t), options: { bold: true } }]);
   mr.push([{ text: 'MC depois (R$ mi)', options: { bold: true } }, ...DX.dep.map(d => ({ text: nf(d.mc / 1e6, 1), options: { align: 'center' } })), nf(TOT.mc / 1e6, 1)]);
-  mr.push([{ text: '% MC depois', options: { bold: true } }, ...DX.dep.map(d => ({ text: fP(pmc(d)), options: { align: 'center', color: pmc(d) < TOT_MC ? H.red : H.ink } })), fP(TOT_MC)]);
+  mr.push([{ text: '% MC depois', options: { bold: true } }, ...DX.dep.map(d => ({ text: fP(pmc(d)), options: { align: 'center' } })), fP(TOT_MC)]);
   mr.push([{ text: 'R$/kg depois', options: { bold: true } }, ...DX.dep.map(d => ({ text: nf(rkg(d), 2), options: { align: 'center' } })), nf(TOT_KG, 2)]);
   tabela(p, s, ['Gerência atual', 'SPC', 'NONE', 'SPI', 'Rio de Janeiro', 'Sul', 'CO + MG', 'Food Service', 'Total'], mr, 0.6, 1.75, 12.1, [2.2, 1.15, 1.15, 1.15, 1.35, 1.15, 1.15, 1.4, 1.4], { fs: 11.5, rowH: 0.4 });
   s.addText('Volume em toneladas. Cada linha mostra para onde vai o volume de uma gerência atual, já com os indiretos DNA Food em Food Service.', { x: 0.6, y: 6.5, w: 12.1, h: 0.3, fontSize: 10, italic: true, color: H.mute, margin: 0, isTextBox: true });

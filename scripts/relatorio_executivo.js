@@ -69,11 +69,11 @@ function rPorEquipe(p) {
   const s = conteudo(p, SEC, 'Antes e depois por equipe', `${lista(cai)} perdem mais de 1 ponto de margem ao ceder ao Food Service os clientes de margem alta`);
   const rows = PAR.map(([g, r]) => {
     const m = mov(g, r), a = m.a, d = m.d, pior = pmc(d) < pmc(a) - 0.0005;
-    return [{ text: `${g} para ${CURTO(r)}`, options: { bold: true } }, nf(a.t), nf(m.tSai), nf(m.tEnt), { text: nf(d.t), options: { bold: true } }, fVar(a.t, d.t), nf(a.mc / 1e6, 1), { text: nf(d.mc / 1e6, 1), options: { bold: true } }, fP(pmc(a)), { text: fP(pmc(d)), options: { bold: true, color: pmc(d) < TOT_MC ? H.red : H.navy } }, { text: fPP(pmc(a), pmc(d)), options: { color: pior ? H.red : H.ink } }, nf(rkg(a), 2), { text: nf(rkg(d), 2), options: { bold: true } }];
+    return [{ text: `${g} para ${CURTO(r)}`, options: { bold: true } }, nf(a.t), nf(m.tSai), nf(m.tEnt), { text: nf(d.t), options: { bold: true } }, fVar(a.t, d.t), nf(a.mc / 1e6, 1), { text: nf(d.mc / 1e6, 1), options: { bold: true } }, fP(pmc(a)), { text: fP(pmc(d)), options: { bold: true, color: pior ? H.red : H.navy } }, { text: fPP(pmc(a), pmc(d)), options: { color: pior ? H.red : H.ink } }, nf(rkg(a), 2), { text: nf(rkg(d), 2), options: { bold: true } }];
   });
-  rows.push(['Empresa', nf(TOT.t), '', '', nf(TOT.t), '0%', nf(TOT.mc / 1e6, 1), nf(TOT.mc / 1e6, 1), fP(TOT_MC), fP(TOT_MC), '0,0 p.p.', nf(TOT_KG, 2), nf(TOT_KG, 2)].map((c, i) => ({ text: c, options: { bold: true, color: i ? H.ink : H.navy, fill: { color: H.cream } } })));
+  rows.push(['Total', nf(TOT.t), '', '', nf(TOT.t), '0%', nf(TOT.mc / 1e6, 1), nf(TOT.mc / 1e6, 1), fP(TOT_MC), fP(TOT_MC), '0,0 p.p.', nf(TOT_KG, 2), nf(TOT_KG, 2)].map((c, i) => ({ text: c, options: { bold: true, color: i ? H.ink : H.navy, fill: { color: H.cream } } })));
   tabela(p, s, ['Equipe', 'Antes (t)', 'Sai (t)', 'Entra (t)', 'Depois (t)', 'Var. vol.', 'MC antes (R$ mi)', 'MC depois (R$ mi)', '% MC antes', '% MC depois', 'Var. MC', 'R$/kg antes', 'R$/kg depois'], rows, 0.6, 1.65, 12.1, [2.1, 0.85, 0.75, 0.75, 0.85, 0.75, 0.9, 0.9, 0.85, 0.85, 0.8, 0.85, 0.9], { fs: 10, rowH: 0.47 });
-  s.addText('Sai: volume que vai para outras unidades. Entra: volume que chega de outras gerências. MC: margem de contribuição em reais e em % da receita. Em vermelho: margem abaixo da média da empresa ou em queda.', { x: 0.6, y: 6.15, w: 12.1, h: 0.4, fontSize: 9.5, italic: true, color: H.mute, margin: 0, isTextBox: true });
+  s.addText('Sai: volume que vai para outras unidades. Entra: volume que chega de outras gerências. MC: margem de contribuição em reais e em % da receita. Em vermelho: queda de margem da equipe em relação ao antes.', { x: 0.6, y: 6.15, w: 12.1, h: 0.4, fontSize: 9.5, italic: true, color: H.mute, margin: 0, isTextBox: true });
 }
 
 function rMatriz(p) {
@@ -87,7 +87,7 @@ function rMatriz(p) {
   }), { text: nf(D.G[g].t), options: { bold: true } }]);
   rows.push([{ text: 'Total', options: { bold: true, color: H.navy } }, ...cols.map(r => ({ text: nf(D.R[r].t), options: { bold: true } })), { text: nf(TOT.t), options: { bold: true } }].map(c => ({ text: c.text, options: Object.assign({ fill: { color: H.cream } }, c.options) })));
   rows.push([{ text: 'MC depois (R$ mi)', options: { bold: true, color: H.navy } }, ...cols.map(r => ({ text: nf(D.R[r].mc / 1e6, 1), options: { bold: true } })), { text: nf(TOT.mc / 1e6, 1), options: { bold: true } }]);
-  rows.push([{ text: '% MC depois', options: { bold: true, color: H.navy } }, ...cols.map(r => ({ text: fP(pmc(D.R[r])), options: { color: pmc(D.R[r]) < TOT_MC ? H.red : H.ink, bold: true } })), { text: fP(TOT_MC), options: { bold: true } }]);
+  rows.push([{ text: '% MC depois', options: { bold: true, color: H.navy } }, ...cols.map(r => ({ text: fP(pmc(D.R[r])), options: { bold: true } })), { text: fP(TOT_MC), options: { bold: true } }]);
   tabela(p, s, ['Gerência atual', ...cols.map(r => CURTO(r).replace('Centro Oeste + MG', 'CO + MG')), 'Total'], rows, 0.6, 1.65, 12.1, [2.3, ...cols.map(() => 1.2), 1.4], { fs: 11, rowH: 0.42 });
   s.addText('Volume em toneladas, janeiro a novembro de 2026. Quanto mais escura a célula, maior o volume que migra.', { x: 0.6, y: 6.3, w: 12.1, h: 0.3, fontSize: 9.5, italic: true, color: H.mute, margin: 0, isTextBox: true });
 }
@@ -162,12 +162,12 @@ function rClientes(p) {
 
 function rProdutividade(p) {
   const keys = RK;
-  const s = conteudo(p, SEC, 'Produtividade', `Empresa com ${fP(PT.tx, 0)} de positivação e ${nf(PT.freq, 1)} pedidos por PDV ao mês; os pedidos ficaram maiores e menos frequentes`);
+  const s = conteudo(p, SEC, 'Produtividade', `Positivação de ${fP(PT.tx, 0)} e ${nf(PT.freq, 1)} pedidos por PDV ao mês no total; os pedidos ficaram maiores e menos frequentes`);
   const ind = [['Positivação', u => u.tx, v => fP(v, 0)], ['Pedidos por PDV ao mês', u => u.freq, v => nf(v, 1)], ['Itens por PDV ao mês', u => u.ipm, v => nf(v, 1)], ['Meses com compra', u => u.mes, v => nf(v, 1)], ['kg por item', u => u.vkg, v => nf(v, 0)], ['R$ por item', u => u.vrs, v => nf(v, 0)]];
-  const rows = keys.map(k => { const pr = D.R[k].prod; return [{ text: CURTO(k), options: { bold: true } }, ...ind.map(([, f, fm]) => { const v = f(pr), t = f(PT); return { text: fm(v), options: { color: v < t * 0.95 ? H.red : H.ink, bold: v < t * 0.95 } }; })]; });
-  rows.push([{ text: 'Empresa', options: { bold: true, color: H.navy } }, ...ind.map(([, f, fm]) => ({ text: fm(f(PT)), options: { bold: true } }))].map(c => ({ text: c.text, options: Object.assign({ fill: { color: H.cream } }, c.options) })));
+  const rows = keys.map(k => { const pr = D.R[k].prod; return [{ text: CURTO(k), options: { bold: true } }, ...ind.map(([, f, fm]) => { const v = f(pr); return { text: fm(v), options: {} }; })]; });
+  rows.push([{ text: 'Total', options: { bold: true, color: H.navy } }, ...ind.map(([, f, fm]) => ({ text: fm(f(PT)), options: { bold: true } }))].map(c => ({ text: c.text, options: Object.assign({ fill: { color: H.cream } }, c.options) })));
   tabela(p, s, ['Unidade', ...ind.map(x => x[0])], rows, 0.6, 1.65, 7.9, [2.0, 1.0, 1.05, 1.05, 0.95, 0.85, 1.0], { fs: 10.5, rowH: 0.45 });
-  s.addText('Em vermelho: mais de 5% abaixo da média da empresa.', { x: 0.6, y: 5.8, w: 7.9, h: 0.3, fontSize: 9.5, italic: true, color: H.mute, margin: 0, isTextBox: true });
+  s.addText('Positivação: PDVs com compra no mês sobre a base de PDVs do período. Itens, quilos e reais por linha de pedido.', { x: 0.6, y: 5.8, w: 7.9, h: 0.3, fontSize: 9.5, italic: true, color: H.mute, margin: 0, isTextBox: true });
   [['3,05 › 2,87', 'Pedidos por PDV ao mês', 'jun a ago contra set a nov: -5,9%'], ['190 › 203 kg', 'Quilos por pedido', 'mesmo período: +6,5%'], ['-123 t/mês', 'Saldo de PDVs', 'novos 201 t contra perdidos 324 t']].forEach((c, i) => card(p, s, 8.85, 1.65 + i * 1.55, 3.9, 1.4, c[0], c[1], c[2], { size: 22, dark: i === 2 }));
 }
 

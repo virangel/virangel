@@ -184,10 +184,22 @@ function divisorEquipe(p, g, r, i) {
   const s = p.addSlide({ masterName: 'SECAO', sectionTitle: sec });
   s.addText(`${NOME_G(g)} para ${NR(r)}`, { placeholder: 'title' });
   s.addText(`Equipe ${i + 1} de ${PAR.length}  |  ${SUB_R[r]}`, { placeholder: 'body' });
-  [[fT(m.a.t), 'antes'], [fT(m.d.t), 'depois'], [fVar(m.a.t, m.d.t), 'variação de volume'], [fPP(pmc(m.a), pmc(m.d)), 'variação de margem (%)'], [fDMa(m.a.mc, m.d.mc), 'variação de margem (R$)']].forEach((k, j) => {
-    const x = 0.8 + j * 1.65;
-    s.addText(k[0], { x, y: 3.3, w: 1.6, h: 0.45, fit: 'shrink', fontSize: 18, bold: true, fontFace: 'Montserrat', color: 'FFFFFF', margin: 0, isTextBox: true });
-    s.addText(k[1], { x, y: 3.78, w: 1.6, h: 0.3, fontSize: 9, color: H.gold, margin: 0, isTextBox: true });
+  // quadro antes x depois: volume e margem em %, R$/kg e reais
+  const sg = v => (v > 0.0049 ? '+' : v < -0.0049 ? '-' : '') ;
+  const fKg = v => 'R$ ' + nf(v, 2) + '/kg';
+  const dKg = (a, b) => sg(b - a) + 'R$ ' + nf(Math.abs(b - a), 2) + '/kg';
+  const linhas = [
+    ['Volume', fT(m.a.t), fT(m.d.t), fVar(m.a.t, m.d.t)],
+    ['Margem (R$)', fMa(m.a.mc), fMa(m.d.mc), fDMa(m.a.mc, m.d.mc)],
+    ['Margem (R$/kg)', fKg(rkg(m.a)), fKg(rkg(m.d)), dKg(rkg(m.a), rkg(m.d))],
+    ['Margem (%)', fP(pmc(m.a)), fP(pmc(m.d)), fPP(pmc(m.a), pmc(m.d))],
+  ];
+  const X = [0.8, 2.75, 4.5, 6.25], W = [1.9, 1.7, 1.7, 1.7];
+  ['', 'antes', 'depois', 'variação'].forEach((h, c) => { if (h) s.addText(h, { x: X[c], y: 3.05, w: W[c], h: 0.3, fontSize: 10, bold: true, color: H.gold, margin: 0, isTextBox: true }); });
+  linhas.forEach((l, k) => {
+    const y = 3.4 + k * 0.62;
+    s.addShape(p.ShapeType.line, { x: 0.8, y, w: 7.15, h: 0, line: { color: H.gold, width: 0.5, transparency: 60 }, objectName: 'divisória ' + (k + 1) });
+    l.forEach((v, c) => s.addText(v, { x: X[c], y: y + 0.08, w: W[c], h: 0.46, valign: 'middle', fit: 'shrink', fontSize: c ? 17 : 11, bold: c > 0, fontFace: c ? 'Montserrat' : undefined, color: c ? 'FFFFFF' : H.gold, margin: 0, isTextBox: true }));
   });
   return sec;
 }

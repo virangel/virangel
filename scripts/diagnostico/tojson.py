@@ -12,7 +12,7 @@ J = {k: conv(v) for k, v in T.items() if k not in ('op_mix_cli', 'op_rea_cli', '
 par = T['pareto']; pts = [0.01, 0.02, 0.05, 0.1, 0.2, 0.3, 0.5, 0.75, 1.0]
 J['pareto'] = [[p, float(par.pct_rs[par.pct_grupos <= p].max())] for p in pts]
 J['malha'] = conv(T['malha'].groupby(['G', 'Modelo']).sum(numeric_only=True))
-J['riscos'] = R['riscos'].values.tolist(); J['gestao'] = R['gestao'].values.tolist()
+J['riscos'] = R['riscos'].values.tolist(); J['gestao'] = R['gestao'].values.tolist(); J['nomes'] = R['nomes']
 J['K'] = json.loads(json.dumps(K, default=float))
 json.dump(J, open('data/diag.json', 'w'), ensure_ascii=False, default=float)
 print('ok', len(json.dumps(J, default=float)))

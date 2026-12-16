@@ -267,7 +267,7 @@ body{display:grid;grid-template-columns:232px minmax(0,1fr);min-height:100vh}
 </ul></details>
 </div></section>
 </main>
-<style>#tab-dna .pt2,#tab-dna .mt{font-size:13.5px}#tab-dna .pt2 td,#tab-dna .pt2 th,#tab-dna .mt td,#tab-dna .mt th{padding:7px 8px}#tab-dna .mt{width:100%}</style>
+<style>#tab-dna .pt2,#tab-dna .mt{font-size:13.5px}#tab-dna .pt2 td,#tab-dna .pt2 th,#tab-dna .mt td,#tab-dna .mt th{padding:7px 8px}#tab-dna .mt{width:100%}#tab-dna .dx{margin-left:auto;min-height:40px;padding:8px 16px;border-radius:6px;background:#003049;color:#fff;border:0;font:600 14px Inter,sans-serif;cursor:pointer}#tab-dna .dx:hover{background:#c1121f}#tab-dna .dx:focus-visible{outline:3px solid #669bbc;outline-offset:2px}#tab-dna .dx:disabled{opacity:.6;cursor:wait}@media(max-width:640px){#tab-dna .dx{margin-left:0;width:100%}}</style>
 <main role="tabpanel" id="tab-dna" aria-labelledby="t-dna" hidden>
 <header class="band top"><div class="wrap">
 <h1>DNA Distribuidor</h1>
@@ -286,7 +286,8 @@ body{display:grid;grid-template-columns:232px minmax(0,1fr);min-height:100vh}
 <div class="card" style="margin-top:18px"><h3>Três cenários lado a lado</h3><p class="sub">Volume, margem e equilíbrio entre unidades em cada desenho. O equilíbrio é medido só entre as unidades de varejo; a unidade Food aparece à parte.</p><div class="scroll"><table class="pt2" id="d-cen"></table></div><p class="sub" id="d-cen2" style="margin-top:10px"></p></div>
 <div class="card" style="margin-top:18px"><h3>Food Service: o que recebe</h3><p class="sub" id="d-fsub"></p><div class="g2" id="d-fs"></div></div>
 <div class="card" style="margin-top:18px"><h3>Clientes indiretos classificados</h3>
-<div class="ctl"><label for="d-f">DNA</label><select id="d-f"><option value="">Todos</option><option>DNA Food</option><option>DNA Varejo</option><option value="fr">Fronteira (60% a 80%)</option></select><label for="d-r">Regional</label><select id="d-r"></select><input id="d-q" type="search" placeholder="Buscar cliente" aria-label="Buscar cliente"></div>
+<div class="ctl"><label for="d-f">DNA</label><select id="d-f"><option value="">Todos</option><option>DNA Food</option><option>DNA Varejo</option><option value="fr">Fronteira (60% a 80%)</option></select><label for="d-r">Regional</label><select id="d-r"></select><input id="d-q" type="search" placeholder="Buscar cliente" aria-label="Buscar cliente"><button type="button" class="dx" id="d-xls" hidden>Exportar clientes em Excel</button></div>
+<p class="sub" id="d-xmsg" role="status" style="min-height:1.2em;margin:0"></p>
 <p class="sub"><span id="d-sum"></span></p>
 <div class="tb"><table class="stack"><thead><tr><th>Cliente</th><th>DNA</th><th>Subcanal</th><th>Regional</th><th>Gerência atual</th><th class="r">Volume (t)</th><th class="r">Faturamento</th><th class="r">MC</th><th class="r">% MC</th><th class="r">MC R$/kg</th><th class="r">% Food (R$)</th><th class="r">% Food (kg)</th></tr></thead><tbody id="d-tb"></tbody></table></div></div>
 <details><summary>Regras do DNA Distribuidor</summary><ul>
@@ -593,7 +594,7 @@ const regs=[...new Set(X.cli.flatMap(c=>String(c[2]).split(', ')))].filter(Boole
 dr.innerHTML='<option value="">Todas</option>'+regs.map(r=>'<option>'+esc(r)+'</option>').join('');
 function ld(){const f=df.value,r=dr.value,q=dq.value.trim().toUpperCase();
  const L=X.cli.filter(c=>(!f||(f=='fr'?c[9]>=.6&&c[9]<.8:c[11]==f))&&(!r||String(c[2]).split(', ').includes(r))&&(!q||String(c[0]).toUpperCase().includes(q)));
- const t=L.reduce((a,c)=>a+c[5],0);$('d-sum').textContent=nf(L.length)+' clientes, '+nf(t)+' t.'+(L.length>400?' Mostrando os 400 maiores; o Excel traz todos.':'');
+ window.__dnaSel={L,f,r,q:dq.value.trim(),fl:f=='fr'?'Fronteira (60% a 80%)':f||'Todos'};const t=L.reduce((a,c)=>a+c[5],0);$('d-sum').textContent=nf(L.length)+' clientes, '+nf(t)+' t.'+(L.length>400?' Mostrando os 400 maiores; o Excel traz todos.':'');
  $('d-tb').innerHTML=L.slice(0,400).map(c=>'<tr><td title="'+esc(c[0])+'">'+esc(c[0])+'</td><td><b style="color:'+(c[11]=='DNA Food'?'#c1121f':'inherit')+'">'+c[11]+'</b></td><td>'+esc(c[1])+'</td><td title="'+esc(c[2])+'">'+esc(c[2])+'</td><td>'+esc(c[3])+'</td><td class="r">'+nf(c[5],1)+'</td><td class="r">'+mi(c[6])+'</td><td class="r">'+ma(c[7])+'</td><td class="r">'+(c[6]?pc(c[7]/c[6]):'')+'</td><td class="r">'+(c[5]?nf(c[7]/(c[5]*1000),2):'')+'</td><td class="r">'+pc(c[9],0)+'</td><td class="r">'+pc(c[10],0)+'</td></tr>').join('')}
 [df,dr].forEach(e=>e.addEventListener('change',ld));dq.addEventListener('input',ld);ld();
 }
@@ -832,5 +833,28 @@ bp.addEventListener('click',async()=>{bp.disabled=true;say('Gerando PDF, isso le
   await save('Painel_Comercial_Estruturas_Clientes_Produtividade.pdf',doc.output('blob'))
  }catch(e){say('Não foi possível gerar o PDF: '+e.message)}
  finally{if(th==null)document.documentElement.removeAttribute('data-theme');else document.documentElement.setAttribute('data-theme',th);show(cur);bp.disabled=false}});
+
+// exportar a lista de clientes do DNA Distribuidor, com os filtros da tela
+{const b=document.getElementById('d-xls'),m=document.getElementById('d-xmsg');
+(async()=>{try{const d=window.claude&&window.claude.use?await window.claude.use('downloads'):null;if(d)b.hidden=false}catch(e){}})();
+b.addEventListener('click',async()=>{const S=window.__dnaSel;if(!S||!S.L.length){m.textContent='Nenhum cliente com estes filtros.';return}
+ b.disabled=true;m.textContent='Gerando Excel com '+S.L.length.toLocaleString('pt-BR')+' clientes...';
+ try{await load(CDN.xlsx);const X=window.XLSX,wb=X.utils.book_new();
+  const hdr=['Cliente','DNA','Subcanal','Regional','Gerência atual','UFs','Volume (t)','Faturamento (R$)','MC estimada (R$)','% MC','MC R$/kg','Pontos de entrega','% Food (R$)','% Food (kg)','DNA pelo critério de kg','Fronteira (60% a 80%)'];
+  const rows=[hdr].concat(S.L.slice().sort((a,b)=>b[5]-a[5]).map(c=>[c[0],c[11],c[1],c[2],c[3],c[4],c[5],c[6],c[7],c[6]?c[7]/c[6]:0,c[5]?c[7]/(c[5]*1000):0,c[8],c[9],c[10],c[10]>=.8?'DNA Food':'DNA Varejo',c[9]>=.6&&c[9]<.8?'Sim':'Não']));
+  const tot=S.L.reduce((a,c)=>(a.t+=c[5],a.rs+=c[6],a.mc+=c[7],a.p+=c[8],a),{t:0,rs:0,mc:0,p:0});
+  rows.push(['Total','','','','','',tot.t,tot.rs,tot.mc,tot.rs?tot.mc/tot.rs:0,tot.t?tot.mc/(tot.t*1000):0,tot.p,'','','','']);
+  const ws=X.utils.aoa_to_sheet(rows);
+  for(let r=1;r<rows.length;r++)hdr.forEach((h,c)=>{const f=fmtFor(h),cell=ws[X.utils.encode_cell({r,c})];if(f&&cell&&cell.t=='n')cell.z=f});
+  ws['!cols']=hdr.map((h,c)=>({wch:Math.min(48,Math.max(String(h).length+2,...rows.slice(1,300).map(r=>typeof r[c]=='number'?12:String(r[c]??'').length+1)))}));
+  ws['!autofilter']={ref:X.utils.encode_range({s:{r:0,c:0},e:{r:rows.length-2,c:hdr.length-1}})};ws['!freeze']={xSplit:1,ySplit:1};
+  X.utils.book_append_sheet(wb,ws,'Clientes');
+  const inf=[['Filtro','Valor'],['DNA',S.fl],['Regional',S.r||'Todas'],['Busca',S.q||'Nenhuma'],['Clientes',S.L.length],['Período','Janeiro a novembro de 2026'],[''],['Regras'],['Indiretos: canal INDIRETO das seis gerências de varejo, subcanais Distribuidor, Distribuidor Food, Distribuidor Atacadista e Atacado.'],['DNA Food: grupo de cliente com 80% ou mais do faturamento em produtos do segmento Food. Vai para Food Service.'],['DNA Varejo: abaixo de 80%. Permanece na regional onde está.'],['Fronteira: entre 60% e 80% de food; vale revisar caso a caso.'],['Margem de contribuição estimada com o R$/kg de outubro de 2026 por carteira e produto.']];
+  const wi=X.utils.aoa_to_sheet(inf);wi['!cols']=[{wch:22},{wch:40}];X.utils.book_append_sheet(wb,wi,'Filtros e regras');
+  const sfx=[S.f=='fr'?'Fronteira':S.f?S.f.replace('DNA ','DNA_'):'',S.r?S.r.replace(/[^A-Za-z0-9]+/g,'_'):''].filter(Boolean).join('_');
+  const name='DNA_Distribuidor_Clientes'+(sfx?'_'+sfx:'')+'.xlsx';
+  const out=X.write(wb,{bookType:'xlsx',type:'array'});
+  try{const d=await window.claude.use('downloads');await d.save({filename:name,data:new Uint8Array(out)});m.textContent='Arquivo pronto: '+name}catch(er){m.textContent=ERR[er&&er.code]||('Não foi possível salvar o arquivo'+(er&&er.message?': '+er.message:'.'))}
+ }catch(e){m.textContent='Não foi possível gerar o Excel: '+e.message}b.disabled=false});}
 }
 </script></body></html>

@@ -292,7 +292,7 @@ body{display:grid;grid-template-columns:232px minmax(0,1fr);min-height:100vh}
 <div class="tb"><table class="stack"><thead><tr><th>Cliente</th><th>DNA</th><th>Subcanal</th><th>Regional</th><th>Gerência atual</th><th class="r">Volume (t)</th><th class="r">Faturamento</th><th class="r">MC</th><th class="r">% MC</th><th class="r">MC R$/kg</th><th class="r">% Food (R$)</th><th class="r">% Food (kg)</th></tr></thead><tbody id="d-tb"></tbody></table></div></div>
 
 <style>#sc-card .kpi span{color:var(--mut)}#sc-card .kpis{margin-top:10px}#sc-card .cl{display:grid;grid-template-columns:repeat(auto-fill,minmax(250px,1fr));gap:6px 14px;margin:8px 0 4px}#sc-card .cl label{display:flex;gap:8px;align-items:flex-start;font-size:14px;cursor:pointer;padding:4px 0}#sc-card .cl input{width:18px;height:18px;margin-top:2px;accent-color:#c1121f}#sc-card .cl small{display:block;color:var(--mut);font-size:12.5px}#sc-card .lk{background:none;border:0;color:#003049;text-decoration:underline;font:600 14px Inter,sans-serif;cursor:pointer;padding:6px 4px;min-height:36px}#sc-card td.up{color:#1a7f37;font-weight:600}#sc-card td.dn{color:#c1121f;font-weight:600}#sc-card tr.fs td{background:#fdf0d5}</style>
-<div class="card" style="margin-top:18px" id="sc-card"><h3>Cenário: clientes Tomar decisão vão para Food Service</h3>
+<div class="card" style="margin-top:18px" id="sc-card"><h3>Cenário: clientes Híbridos vão para Food Service</h3>
 <p class="sub">Parte da estrutura com o DNA aplicado. Marque os clientes da faixa de 65% a 79,9% de food que passariam para Food Service; os números se recalculam na hora. Simulação: o painel e os books continuam com esses clientes na regional.</p>
 <div class="vw sc" role="group" aria-label="Ver por" style="margin-top:8px"><button type="button" data-v="R" aria-pressed="true">Regionais da estrutura nova</button><button type="button" data-v="G" aria-pressed="false">Gerências da estrutura atual</button></div>
 <fieldset style="border:0;padding:0;margin:0"><legend class="sub" style="padding:0">Clientes que vão para Food Service <button type="button" class="lk" id="sc-all">Marcar todos</button><button type="button" class="lk" id="sc-none">Desmarcar todos</button><button type="button" class="dx" id="sc-xls" hidden style="margin-left:8px">Exportar cenário em Excel</button></legend>
@@ -318,7 +318,7 @@ body{display:grid;grid-template-columns:232px minmax(0,1fr);min-height:100vh}
 <li>DNA Food: cliente (grupo econômico) com 80% ou mais do faturamento de janeiro a novembro de 2026 em produtos do segmento Food. Vai para Food Service.</li>
 <li>DNA Varejo: abaixo de 80%. Permanece na regional onde está.</li>
 <li>A classificação é feita por grupo de cliente, para que todos os CNPJs de um mesmo grupo fiquem com o mesmo gestor. O volume continua alocado pela UF e município de entrega.</li>
-<li>Tomar decisão: clientes DNA Varejo com 65% a 79,9% do faturamento em produtos Food. Ficam marcados para decisão caso a caso e, até lá, continuam na regional: os números de migração não mudam.</li>
+<li>Híbrido: clientes DNA Varejo com 65% a 79,9% do faturamento em produtos Food. Ficam marcados para decisão caso a caso e, até lá, continuam na regional: os números de migração não mudam.</li>
 <li>Fronteira: clientes entre 60% e 80% de food. Pequenas mudanças de mix mudam a classificação; vale revisar caso a caso.</li>
 </ul></details>
 </div></section>
@@ -575,7 +575,7 @@ const X=window.__DNA,$=id=>document.getElementById(id);
 const nf=(x,d=0)=>x.toLocaleString('pt-BR',{minimumFractionDigits:d,maximumFractionDigits:d});
 const pc=(x,d=1)=>nf(x*100,d)+'%',mi=x=>'R$ '+nf(x/1e6,1)+' mi',ma=x=>Math.abs(x)<1e6?'R$ '+nf(x/1e3,0)+' mil':'R$ '+nf(x/1e6,1)+' mi',kg=o=>o.t?o.mc/(o.t*1000):0,pm=o=>o.rs?o.mc/o.rs:0;
 const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'})[c]);
-window.__cls=c=>c[9]>=.65&&c[9]<.8?'Tomar decisão':c[11];const cls=window.__cls,TD='<b class="td">Tomar decisão</b>';
+window.__cls=c=>c[9]>=.65&&c[9]<.8?'Híbrido':c[11];const cls=window.__cls,TD='<b class="td">Híbrido</b>';
 
 // lista de múltipla escolha (details + caixas de marcação)
 window.__ms=function(el,opts,todos,curto,onch){const lid=el.id+'-l',sid=el.id+'-sel';
@@ -587,9 +587,9 @@ window.__ms=function(el,opts,todos,curto,onch){const lid=el.id+'-l',sid=el.id+'-
 const kpi=(b,s)=>'<div class="kpi"><b>'+b+'</b><span>'+s+'</span></div>';
 const F=X.dna['DNA Food'],V=X.dna['DNA Varejo'],I=X.ind,T=X.tot;
 const FB=(X.mat['Food Brasil']||{})['Food Service']||{t:0,rs:0,mc:0},FSd=X.dep.find(d=>d.u=='Food Service');
-const fr=X.cli.filter(c=>cls(c)=='Tomar decisão'),frt=fr.reduce((a,c)=>a+c[5],0);
+const fr=X.cli.filter(c=>cls(c)=='Híbrido'),frt=fr.reduce((a,c)=>a+c[5],0);
 $('d-lead').textContent='Os '+nf(I.cli)+' clientes indiretos somam '+nf(I.t)+' t ('+pc(I.t/T.t,0)+' do volume da empresa). Pela regra de 80% do faturamento em produtos Food, '+nf(F.cli)+' clientes e '+nf(F.t)+' t passam para Food Service, que já tem '+nf(FB.t)+' t da Gerência Food Brasil e chega a '+nf(FSd.t)+' t; '+nf(V.cli)+' clientes e '+nf(V.t)+' t ficam nas regionais. Os indiretos da própria Food Brasil já são Food Service e não entram na classificação.';
-$('d-kpis').innerHTML=kpi(nf(I.t)+' t','Indiretos, '+nf(I.cli)+' clientes')+kpi(nf(F.t)+' t','DNA Food, '+nf(F.cli)+' clientes')+kpi(pc(pm(F)),'Margem DNA Food, '+ma(F.mc)+', R$ '+nf(kg(F),2)+'/kg')+kpi(nf(V.t)+' t','DNA Varejo, '+nf(V.cli)+' clientes')+kpi(pc(pm(V)),'Margem DNA Varejo, '+ma(V.mc)+', R$ '+nf(kg(V),2)+'/kg')+kpi(nf(frt)+' t','Tomar decisão, 65% a 79,9% food: '+nf(fr.length)+' clientes, '+mi(fr.reduce((a,c)=>a+c[6],0)));
+$('d-kpis').innerHTML=kpi(nf(I.t)+' t','Indiretos, '+nf(I.cli)+' clientes')+kpi(nf(F.t)+' t','DNA Food, '+nf(F.cli)+' clientes')+kpi(pc(pm(F)),'Margem DNA Food, '+ma(F.mc)+', R$ '+nf(kg(F),2)+'/kg')+kpi(nf(V.t)+' t','DNA Varejo, '+nf(V.cli)+' clientes')+kpi(pc(pm(V)),'Margem DNA Varejo, '+ma(V.mc)+', R$ '+nf(kg(V),2)+'/kg')+kpi(nf(frt)+' t','Híbrido, 65% a 79,9% food: '+nf(fr.length)+' clientes, '+mi(fr.reduce((a,c)=>a+c[6],0)));
 // faixas
 const fx=X.faixas,mt=Math.max(...fx.map(f=>f.t));
 $('d-fx').innerHTML='<div class="hb2 hd"><span>Faixa de food</span><span></span><span class="r">Volume</span><span class="r">Clientes</span></div>'+fx.map(f=>{const food=/^(80|90)/.test(f.fx),bd=/^(60|70)/.test(f.fx);return '<div class="hb2"><span>'+f.fx+'<small>'+(food?'DNA Food':bd?'DNA Varejo, fronteira':'DNA Varejo')+'</small></span><div class="b"><i style="width:'+Math.max(1,f.t/mt*100)+'%;background:'+(food?'#c1121f':bd?'#669bbc':'#003049')+'"></i></div><span class="r">'+nf(f.t)+' t</span><span class="r">'+nf(f.cli)+'</span></div>'}).join('');
@@ -624,14 +624,14 @@ $('d-fs').innerHTML=bl('Por regional de origem',X.FS.porR)+bl('Por gerência atu
 // lista
 const dr=$('d-r'),df=$('d-f'),dq=$('d-q');
 const regs=[...new Set(X.cli.flatMap(c=>String(c[2]).split(', ')))].filter(Boolean).sort();
-const FL={'DNA Food':'DNA Food','DNA Varejo':'DNA Varejo',td:'Tomar decisão (65% a 79,9%)',fr:'Fronteira (60% a 80%)'};
-const hit=(c,v)=>v=='fr'?c[9]>=.6&&c[9]<.8:v=='td'?cls(c)=='Tomar decisão':c[11]==v;
+const FL={'DNA Food':'DNA Food','DNA Varejo':'DNA Varejo',td:'Híbrido (65% a 79,9%)',fr:'Fronteira (60% a 80%)'};
+const hit=(c,v)=>v=='fr'?c[9]>=.6&&c[9]<.8:v=='td'?cls(c)=='Híbrido':c[11]==v;
 $('d-fl').id='d-f-l';$('d-rl').id='d-r-l';
-const gf=window.__ms(df,Object.entries(FL),'Todos',v=>v=='td'?'Tomar decisão':v=='fr'?'Fronteira':v,()=>ld()),gr=window.__ms(dr,regs.map(r=>[r,r]),'Todas',v=>v,()=>ld());
+const gf=window.__ms(df,Object.entries(FL),'Todos',v=>v=='td'?'Híbrido':v=='fr'?'Fronteira':v,()=>ld()),gr=window.__ms(dr,regs.map(r=>[r,r]),'Todas',v=>v,()=>ld());
 function ld(){const f=gf(),rs=gr(),r=rs.join('; '),q=dq.value.trim().toUpperCase();
  const L=X.cli.filter(c=>(!f.length||f.some(v=>hit(c,v)))&&(!rs.length||String(c[2]).split(', ').some(x=>rs.includes(x)))&&(!q||String(c[0]).toUpperCase().includes(q)));
  window.__dnaSel={L,f,r,q:dq.value.trim(),fl:f.length?f.map(v=>FL[v]).join('; '):'Todos'};const t=L.reduce((a,c)=>a+c[5],0);$('d-sum').textContent=nf(L.length)+' clientes, '+nf(t)+' t.'+(L.length>400?' Mostrando os 400 maiores; o Excel traz todos.':'');
- $('d-tb').innerHTML=L.slice(0,400).map(c=>'<tr><td title="'+esc(c[0])+'">'+esc(c[0])+'</td><td>'+(cls(c)=='Tomar decisão'?TD:'<b style="color:'+(c[11]=='DNA Food'?'#c1121f':'inherit')+'">'+c[11]+'</b>')+'</td><td>'+esc(c[1])+'</td><td title="'+esc(c[2])+'">'+esc(c[2])+'</td><td>'+esc(c[3])+'</td><td class="r">'+nf(c[5],1)+'</td><td class="r">'+mi(c[6])+'</td><td class="r">'+ma(c[7])+'</td><td class="r">'+(c[6]?pc(c[7]/c[6]):'')+'</td><td class="r">'+(c[5]?nf(c[7]/(c[5]*1000),2):'')+'</td><td class="r">'+pc(c[9],0)+'</td><td class="r">'+pc(c[10],0)+'</td></tr>').join('')}
+ $('d-tb').innerHTML=L.slice(0,400).map(c=>'<tr><td title="'+esc(c[0])+'">'+esc(c[0])+'</td><td>'+(cls(c)=='Híbrido'?TD:'<b style="color:'+(c[11]=='DNA Food'?'#c1121f':'inherit')+'">'+c[11]+'</b>')+'</td><td>'+esc(c[1])+'</td><td title="'+esc(c[2])+'">'+esc(c[2])+'</td><td>'+esc(c[3])+'</td><td class="r">'+nf(c[5],1)+'</td><td class="r">'+mi(c[6])+'</td><td class="r">'+ma(c[7])+'</td><td class="r">'+(c[6]?pc(c[7]/c[6]):'')+'</td><td class="r">'+(c[5]?nf(c[7]/(c[5]*1000),2):'')+'</td><td class="r">'+pc(c[9],0)+'</td><td class="r">'+pc(c[10],0)+'</td></tr>').join('')}
 dq.addEventListener('input',ld);ld();
 }
 </script>
@@ -691,9 +691,9 @@ bx.addEventListener('click',async()=>{bx.disabled=true;msg.textContent='Gerando 
   const on=new Set(calc().sel.map(o=>o.c));
   const SK=window.__skuRows(L.map(o=>o.c),{h:['Vai para Food Service'],v:n=>[on.has(n)?'Sim':'Não']}),rs=SK?SK.res:{};
   const C=[['Cliente','Vai para Food Service','Regional','Gerência atual','Subcanal','Volume (kg)','Faturamento (R$)','MC estimada (R$)','% MC','MC R$/kg','% Food (R$)','SKUs comprados','SKUs Food','% do volume em SKUs Food']].concat(L.map(o=>{const c=info[o.c]||[],q=rs[o.c]||{};return [o.c,on.has(o.c)?'Sim':'Não',c[2],c[3],c[1],Math.round((c[5]||0)*1000),c[6],c[7],c[6]?c[7]/c[6]:0,c[5]?c[7]/(c[5]*1000):0,c[9],q.n,q.nf,q.pf]}));
-  XL.utils.book_append_sheet(wb,sh(C,[,,,,,'#,##0','#,##0','#,##0','0.0%','0.00','0.0%','0','0','0.0%']),'Clientes Tomar decisão');
-  if(SK){const ws=sh(SK.rows,SK.fmt);ws['!cols']=SK.rows[0].map((h,c)=>({wch:c==4?34:Math.max(String(h).length+2,12)}));ws['!autofilter']={ref:XL.utils.encode_range({s:{r:0,c:0},e:{r:SK.rows.length-1,c:SK.rows[0].length-1}})};ws['!freeze']={xSplit:1,ySplit:1};XL.utils.book_append_sheet(wb,ws,'SKUs Tomar decisão')}
-  const out=XL.write(wb,{bookType:'xlsx',type:'array'}),name='Cenario_Tomar_decisao_Food_Service.xlsx';
+  XL.utils.book_append_sheet(wb,sh(C,[,,,,,'#,##0','#,##0','#,##0','0.0%','0.00','0.0%','0','0','0.0%']),'Clientes Híbridos');
+  if(SK){const ws=sh(SK.rows,SK.fmt);ws['!cols']=SK.rows[0].map((h,c)=>({wch:c==4?34:Math.max(String(h).length+2,12)}));ws['!autofilter']={ref:XL.utils.encode_range({s:{r:0,c:0},e:{r:SK.rows.length-1,c:SK.rows[0].length-1}})};ws['!freeze']={xSplit:1,ySplit:1};XL.utils.book_append_sheet(wb,ws,'SKUs clientes Híbridos')}
+  const out=XL.write(wb,{bookType:'xlsx',type:'array'}),name='Cenario_Hibrido_Food_Service.xlsx';
   try{const d=await window.claude.use('downloads');await d.save({filename:name,data:new Uint8Array(out)});msg.textContent='Arquivo pronto: '+name}catch(er){msg.textContent=ERR[er&&er.code]||('Não foi possível salvar o arquivo'+(er&&er.message?': '+er.message:'.'))}
  }catch(e){msg.textContent='Não foi possível gerar o Excel: '+e.message}bx.disabled=false});
 }
@@ -711,9 +711,9 @@ const by=C.map(()=>[]);S.p.forEach(p=>by[p[0]].push(p));
 const dna=i=>C[i][11],lab=i=>window.__cls?window.__cls(C[i]):C[i][11],regsOf=i=>String(C[i][2]).split(', ');
 let vw='u';
 const fd=$('ds-f'),fr=$('ds-r'),fc=$('ds-c');$('ds-fl').id='ds-f-l';$('ds-rl').id='ds-r-l';
-const DL={'DNA Food':'DNA Food','DNA Varejo':'DNA Varejo',td:'Tomar decisão (65% a 79,9%)'};
-const gd=window.__ms(fd,Object.entries(DL),'Todos',v=>v=='td'?'Tomar decisão':v,()=>draw()),gr=window.__ms(fr,[...new Set(C.flatMap((c,i)=>regsOf(i)))].filter(Boolean).sort().map(r=>[r,r]),'Todas',v=>v,()=>draw());
-const sel=()=>C.map((c,i)=>i).filter(i=>by[i].length&&(!gd().length||gd().some(v=>v=='td'?lab(i)=='Tomar decisão':dna(i)==v))&&(!gr().length||regsOf(i).some(x=>gr().includes(x)))).sort((a,b)=>C[b][5]-C[a][5]);
+const DL={'DNA Food':'DNA Food','DNA Varejo':'DNA Varejo',td:'Híbrido (65% a 79,9%)'};
+const gd=window.__ms(fd,Object.entries(DL),'Todos',v=>v=='td'?'Híbrido':v,()=>draw()),gr=window.__ms(fr,[...new Set(C.flatMap((c,i)=>regsOf(i)))].filter(Boolean).sort().map(r=>[r,r]),'Todas',v=>v,()=>draw());
+const sel=()=>C.map((c,i)=>i).filter(i=>by[i].length&&(!gd().length||gd().some(v=>v=='td'?lab(i)=='Híbrido':dna(i)==v))&&(!gr().length||regsOf(i).some(x=>gr().includes(x)))).sort((a,b)=>C[b][5]-C[a][5]);
 function fillC(){const L=sel(),cur=+fc.value;fc.innerHTML=L.map(i=>'<option value="'+i+'">'+esc(C[i][0])+' ('+nf(C[i][5],0)+' t)</option>').join('');if(L.includes(cur))fc.value=cur;return L}
 function one(){const i=+fc.value;if(isNaN(i)||!by[i]){$('ds-k').innerHTML='';$('ds-tb').innerHTML='';$('ds-gap').innerHTML='';$('ds-gs').textContent='Nenhum distribuidor com estes filtros.';return}
  const P=by[i].slice().sort((a,b)=>b[2]-a[2]),t=P.reduce((a,p)=>a+p[2],0),rs=P.reduce((a,p)=>a+p[3],0),mc=P.reduce((a,p)=>a+p[4],0);
@@ -731,7 +731,7 @@ function mat(){const L=sel(),D25=L.slice(0,25),tot={};L.forEach(i=>by[i].forEach
  if(!D25.length){$('ds-mx').innerHTML='';$('ds-ms').textContent='Nenhum distribuidor com estes filtros.';return}
  const cell=i=>{const m={};by[i].forEach(p=>m[p[1]]=p[2]);return m},mx=Math.max(...D25.flatMap(i=>{const m=cell(i);return S20.map(s=>m[s]||0)}));
  $('ds-ms').textContent='Os '+D25.length+' maiores distribuidores de '+nf(L.length)+' com estes filtros, nos 20 SKUs de maior volume entre eles (toneladas). Célula vazia: não comprou o SKU no ano. O Excel traz todos os distribuidores e SKUs.';
- $('ds-mx').innerHTML='<thead><tr><th>Distribuidor</th>'+S20.map(s=>'<th title="'+esc(K[s][1])+'" style="writing-mode:vertical-rl;transform:rotate(180deg);white-space:nowrap;font-weight:500;font-size:12px;padding:6px 2px;max-height:190px">'+esc(K[s][1])+'</th>').join('')+'<th>SKUs no ano</th></tr></thead><tbody>'+D25.map(i=>{const m=cell(i);return '<tr><td style="white-space:nowrap">'+esc(C[i][0])+'<small style="display:block;color:var(--mut)">'+(lab(i)=='Tomar decisão'?'<b class="td">Tomar decisão</b>':dna(i))+'</small></td>'+S20.map(s=>{const v=m[s]||0,a=v/mx;return '<td style="text-align:center;font-size:12.5px;background:'+(v?'rgba(0,48,73,'+(.08+.85*Math.sqrt(a)).toFixed(2)+')':'#fdf0d5')+';color:'+(a>.25?'#fff':'inherit')+'">'+(v?(v<.05?'&lt;0,1':nf(v,v<10?1:0)):'')+'</td>'}).join('')+'<td class="r"><b>'+by[i].length+'</b></td></tr>'}).join('')+'</tbody>'}
+ $('ds-mx').innerHTML='<thead><tr><th>Distribuidor</th>'+S20.map(s=>'<th title="'+esc(K[s][1])+'" style="writing-mode:vertical-rl;transform:rotate(180deg);white-space:nowrap;font-weight:500;font-size:12px;padding:6px 2px;max-height:190px">'+esc(K[s][1])+'</th>').join('')+'<th>SKUs no ano</th></tr></thead><tbody>'+D25.map(i=>{const m=cell(i);return '<tr><td style="white-space:nowrap">'+esc(C[i][0])+'<small style="display:block;color:var(--mut)">'+(lab(i)=='Híbrido'?'<b class="td">Híbrido</b>':dna(i))+'</small></td>'+S20.map(s=>{const v=m[s]||0,a=v/mx;return '<td style="text-align:center;font-size:12.5px;background:'+(v?'rgba(0,48,73,'+(.08+.85*Math.sqrt(a)).toFixed(2)+')':'#fdf0d5')+';color:'+(a>.25?'#fff':'inherit')+'">'+(v?(v<.05?'&lt;0,1':nf(v,v<10?1:0)):'')+'</td>'}).join('')+'<td class="r"><b>'+by[i].length+'</b></td></tr>'}).join('')+'</tbody>'}
 function draw(){fillC();$('ds-u').hidden=vw!='u';$('ds-m').hidden=vw!='m';document.querySelectorAll('#ds-card .ds-u').forEach(e=>e.hidden=vw!='u');vw=='u'?one():mat()}
 document.querySelectorAll('#tab-dna .vw.ds button').forEach(b=>b.addEventListener('click',()=>{vw=b.dataset.v;document.querySelectorAll('#tab-dna .vw.ds button').forEach(x=>x.setAttribute('aria-pressed',x==b?'true':'false'));draw()}));
 fc.addEventListener('change',one);draw();
@@ -754,7 +754,7 @@ bx.addEventListener('click',async()=>{const L=sel();if(!L.length){msg.textConten
   const Q=[['Código SKU','SKU','Segmento','Categoria','Linha','Distribuidores que compram','% dos distribuidores','Volume (kg)']].concat(SK.map(s=>{const c=L.filter(i=>by[i].some(p=>p[1]==s)).length;const k=K[s];return [k[0],k[1],k[2],k[3],k[4],c,c/L.length,Math.round(tot[s]*1000)]}));
   X.utils.book_append_sheet(wb,sheet(X,Q,[,,,,,'0','0.0%','#,##0']),'Cobertura por SKU');
   X.utils.book_append_sheet(wb,X.utils.aoa_to_sheet([['Filtro','Valor'],['DNA',gd().length?gd().map(v=>DL[v]).join('; '):'Todos'],['Regional',gr().length?gr().join('; '):'Todas'],['Distribuidores',L.length],['Período','Janeiro a novembro de 2026'],['Fonte','Notas fiscais (sell in), canal indireto das seis gerências de varejo'],['Margem','MC estimada com o R$/kg de outubro de 2026 por carteira e produto']]),'Filtros');
-  const sfx=[gd().map(v=>v=='td'?'Tomar_decisao':v.replace('DNA ','DNA_')).join('_'),gr().join('_').replace(/[^A-Za-z0-9_]+/g,'_')].filter(Boolean).join('_'),name='Distribuidor_x_SKU'+(sfx?'_'+sfx:'')+'.xlsx';
+  const sfx=[gd().map(v=>v=='td'?'Hibrido':v.replace('DNA ','DNA_')).join('_'),gr().join('_').replace(/[^A-Za-z0-9_]+/g,'_')].filter(Boolean).join('_'),name='Distribuidor_x_SKU'+(sfx?'_'+sfx:'')+'.xlsx';
   const out=X.write(wb,{bookType:'xlsx',type:'array'});
   try{const d=await window.claude.use('downloads');await d.save({filename:name,data:new Uint8Array(out)});msg.textContent='Arquivo pronto: '+name}catch(er){msg.textContent=ERR[er&&er.code]||('Não foi possível salvar o arquivo'+(er&&er.message?': '+er.message:'.'))}
  }catch(e){msg.textContent='Não foi possível gerar o Excel: '+e.message}bx.disabled=false});
@@ -1010,11 +1010,11 @@ b.addEventListener('click',async()=>{const S=window.__dnaSel;if(!S||!S.L.length)
   ws['!cols']=hdr.map((h,c)=>({wch:Math.min(48,Math.max(String(h).length+2,...rows.slice(1,300).map(r=>typeof r[c]=='number'?12:String(r[c]??'').length+1)))}));
   ws['!autofilter']={ref:X.utils.encode_range({s:{r:0,c:0},e:{r:rows.length-2,c:hdr.length-1}})};ws['!freeze']={xSplit:1,ySplit:1};
   X.utils.book_append_sheet(wb,ws,'Clientes');
-  const td=S.L.filter(c=>window.__cls(c)=='Tomar decisão').sort((a,b)=>b[5]-a[5]);
-  if(td.length&&window.__skuRows){const SK=window.__skuRows(td.map(c=>c[0]));if(SK){const w2=X.utils.aoa_to_sheet(SK.rows);for(let r=1;r<SK.rows.length;r++)SK.fmt.forEach((f,c)=>{const cl=w2[X.utils.encode_cell({r,c})];if(f&&cl&&cl.t=='n')cl.z=f});w2['!cols']=SK.rows[0].map((h,c)=>({wch:c==3?34:Math.max(String(h).length+2,12)}));w2['!autofilter']={ref:X.utils.encode_range({s:{r:0,c:0},e:{r:SK.rows.length-1,c:SK.rows[0].length-1}})};w2['!freeze']={xSplit:1,ySplit:1};X.utils.book_append_sheet(wb,w2,'SKUs Tomar decisão')}}
-  const inf=[['Filtro','Valor'],['DNA',S.fl],['Regional',S.r||'Todas'],['Busca',S.q||'Nenhuma'],['Clientes',S.L.length],['Período','Janeiro a novembro de 2026'],[''],['Regras'],['Indiretos: canal INDIRETO das seis gerências de varejo, subcanais Distribuidor, Distribuidor Food, Distribuidor Atacadista e Atacado.'],['DNA Food: grupo de cliente com 80% ou mais do faturamento em produtos do segmento Food. Vai para Food Service.'],['DNA Varejo: abaixo de 80%. Permanece na regional onde está.'],['Tomar decisão: DNA Varejo com 65% a 79,9% do faturamento em produtos Food; continua na regional até a decisão.'],['Fronteira: entre 60% e 80% de food; vale revisar caso a caso.'],['Margem de contribuição estimada com o R$/kg de outubro de 2026 por carteira e produto.']];
+  const td=S.L.filter(c=>window.__cls(c)=='Híbrido').sort((a,b)=>b[5]-a[5]);
+  if(td.length&&window.__skuRows){const SK=window.__skuRows(td.map(c=>c[0]));if(SK){const w2=X.utils.aoa_to_sheet(SK.rows);for(let r=1;r<SK.rows.length;r++)SK.fmt.forEach((f,c)=>{const cl=w2[X.utils.encode_cell({r,c})];if(f&&cl&&cl.t=='n')cl.z=f});w2['!cols']=SK.rows[0].map((h,c)=>({wch:c==3?34:Math.max(String(h).length+2,12)}));w2['!autofilter']={ref:X.utils.encode_range({s:{r:0,c:0},e:{r:SK.rows.length-1,c:SK.rows[0].length-1}})};w2['!freeze']={xSplit:1,ySplit:1};X.utils.book_append_sheet(wb,w2,'SKUs clientes Híbridos')}}
+  const inf=[['Filtro','Valor'],['DNA',S.fl],['Regional',S.r||'Todas'],['Busca',S.q||'Nenhuma'],['Clientes',S.L.length],['Período','Janeiro a novembro de 2026'],[''],['Regras'],['Indiretos: canal INDIRETO das seis gerências de varejo, subcanais Distribuidor, Distribuidor Food, Distribuidor Atacadista e Atacado.'],['DNA Food: grupo de cliente com 80% ou mais do faturamento em produtos do segmento Food. Vai para Food Service.'],['DNA Varejo: abaixo de 80%. Permanece na regional onde está.'],['Híbrido: DNA Varejo com 65% a 79,9% do faturamento em produtos Food; continua na regional até a decisão.'],['Fronteira: entre 60% e 80% de food; vale revisar caso a caso.'],['Margem de contribuição estimada com o R$/kg de outubro de 2026 por carteira e produto.']];
   const wi=X.utils.aoa_to_sheet(inf);wi['!cols']=[{wch:22},{wch:40}];X.utils.book_append_sheet(wb,wi,'Filtros e regras');
-  const sfx=[S.f.map(v=>v=='fr'?'Fronteira':v=='td'?'Tomar_decisao':v.replace('DNA ','DNA_')).join('_'),S.r?S.r.replace(/[^A-Za-z0-9]+/g,'_'):''].filter(Boolean).join('_');
+  const sfx=[S.f.map(v=>v=='fr'?'Fronteira':v=='td'?'Hibrido':v.replace('DNA ','DNA_')).join('_'),S.r?S.r.replace(/[^A-Za-z0-9]+/g,'_'):''].filter(Boolean).join('_');
   const name='DNA_Distribuidor_Clientes'+(sfx?'_'+sfx:'')+'.xlsx';
   const out=X.write(wb,{bookType:'xlsx',type:'array'});
   try{const d=await window.claude.use('downloads');await d.save({filename:name,data:new Uint8Array(out)});m.textContent='Arquivo pronto: '+name}catch(er){m.textContent=ERR[er&&er.code]||('Não foi possível salvar o arquivo'+(er&&er.message?': '+er.message:'.'))}

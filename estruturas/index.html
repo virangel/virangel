@@ -308,8 +308,8 @@ body{display:grid;grid-template-columns:232px minmax(0,1fr);min-height:100vh}
 <div class="ctl"><span id="ds-fl">DNA</span><details class="ms" id="ds-f"></details><span id="ds-rl">Regional</span><details class="ms" id="ds-r"></details><label for="ds-c" class="ds-u">Distribuidor</label><select id="ds-c" class="ds-u" style="max-width:340px"></select><button type="button" class="dx" id="ds-xls" hidden>Exportar em Excel</button></div>
 <p class="sub" id="ds-msg" role="status" style="min-height:1.2em;margin:0"></p>
 <div id="ds-u"><div class="kpis k6" id="ds-k"></div>
-<h4 style="margin:14px 0 6px">SKUs comprados</h4><div class="tb"><table class="stack"><thead><tr><th>Código</th><th>SKU</th><th>Segmento</th><th>Categoria</th><th class="r">Volume (t)</th><th class="r">% do volume</th><th class="r">Faturamento</th><th class="r">% MC</th><th class="r">MC R$/kg</th><th class="r">Meses com compra</th></tr></thead><tbody id="ds-tb"></tbody></table></div>
-<h4 style="margin:16px 0 4px">SKUs que a maioria dos distribuidores do mesmo DNA compra e ele não</h4><p class="sub" id="ds-gs"></p>
+<h4 style="margin:14px 0 6px">SKUs comprados</h4><div class="tb"><table class="stack"><thead><tr><th>Código</th><th>SKU</th><th>Segmento</th><th>Categoria</th><th class="r">Volume (t)</th><th class="r">% do volume</th><th class="r">Faturamento</th><th class="r">% MC</th><th class="r">MC R$/kg</th><th class="r" id="ds-lc">Meses com compra</th></tr></thead><tbody id="ds-tb"></tbody></table></div>
+<h4 id="ds-gh" style="margin:16px 0 4px">SKUs que a maioria dos distribuidores do mesmo DNA compra e ele não</h4><p class="sub" id="ds-gs"></p>
 <div class="tb"><table class="stack"><thead><tr><th>Código</th><th>SKU</th><th>Categoria</th><th class="r">Distribuidores que compram</th><th class="r">Volume mediano por distribuidor (t)</th></tr></thead><tbody id="ds-gap"></tbody></table></div></div>
 <div id="ds-m" hidden><p class="sub" id="ds-ms"></p><div class="scroll"><table class="mt" id="ds-mx"></table></div></div>
 </div>
@@ -714,14 +714,22 @@ const fd=$('ds-f'),fr=$('ds-r'),fc=$('ds-c');$('ds-fl').id='ds-f-l';$('ds-rl').i
 const DL={'DNA Food':'DNA Food','DNA Varejo':'DNA Varejo',td:'Híbrido (65% a 79,9%)'};
 const gd=window.__ms(fd,Object.entries(DL),'Todos',v=>v=='td'?'Híbrido':v,()=>draw()),gr=window.__ms(fr,[...new Set(C.flatMap((c,i)=>regsOf(i)))].filter(Boolean).sort().map(r=>[r,r]),'Todas',v=>v,()=>draw());
 const sel=()=>C.map((c,i)=>i).filter(i=>by[i].length&&(!gd().length||gd().some(v=>v=='td'?lab(i)=='Híbrido':dna(i)==v))&&(!gr().length||regsOf(i).some(x=>gr().includes(x)))).sort((a,b)=>C[b][5]-C[a][5]);
-function fillC(){const L=sel(),cur=+fc.value;fc.innerHTML=L.map(i=>'<option value="'+i+'">'+esc(C[i][0])+' ('+nf(C[i][5],0)+' t)</option>').join('');if(L.includes(cur))fc.value=cur;return L}
-function one(){const i=+fc.value;if(isNaN(i)||!by[i]){$('ds-k').innerHTML='';$('ds-tb').innerHTML='';$('ds-gap').innerHTML='';$('ds-gs').textContent='Nenhum distribuidor com estes filtros.';return}
+function fillC(){const L=sel(),cur=fc.value,tt=L.reduce((a,i)=>a+C[i][5],0);fc.innerHTML=(L.length?'<option value="all">Todos ('+nf(L.length)+' distribuidores, '+nf(tt,0)+' t)</option>':'')+L.map(i=>'<option value="'+i+'">'+esc(C[i][0])+' ('+nf(C[i][5],0)+' t)</option>').join('');if(cur!==''&&cur!=='all'&&L.includes(+cur))fc.value=cur;else if(L.length)fc.value='all';return L}
+function one(){if(fc.value==='all')return allD();$('ds-lc').textContent='Meses com compra';$('ds-gh').hidden=false;$('ds-gs').hidden=false;const i=+fc.value;if(isNaN(i)||!by[i]){$('ds-k').innerHTML='';$('ds-tb').innerHTML='';$('ds-gap').innerHTML='';$('ds-gs').textContent='Nenhum distribuidor com estes filtros.';return}
  const P=by[i].slice().sort((a,b)=>b[2]-a[2]),t=P.reduce((a,p)=>a+p[2],0),rs=P.reduce((a,p)=>a+p[3],0),mc=P.reduce((a,p)=>a+p[4],0);
  const cats=new Set(P.map(p=>K[p[1]][3])),food=P.filter(p=>K[p[1]][2]=='Food').reduce((a,p)=>a+p[2],0),top5=P.slice(0,5).reduce((a,p)=>a+p[2],0);
  $('ds-k').innerHTML=kpi(nf(P.length),'SKUs comprados, '+pc(P.length/NS,0)+' dos '+NS+' vendidos a indiretos')+kpi(nf(cats.size),'categorias')+kpi(nf(t,1)+' t',lab(i)+(lab(i)!=dna(i)?' ('+dna(i)+' hoje)':'')+', '+esc(C[i][2]))+kpi(pc(t?top5/t:0,0),'do volume nos 5 maiores SKUs')+kpi(pc(rs?mc/rs:0),'margem, R$ '+nf(t?mc/(t*1000):0,2)+'/kg')+kpi(pc(t?food/t:0,0),'do volume em SKUs Food');
  $('ds-tb').innerHTML=P.map(p=>{const k=K[p[1]];return '<tr><td>'+esc(k[0])+'</td><td title="'+esc(k[1])+'">'+esc(k[1])+'</td><td>'+k[2]+'</td><td>'+esc(k[3])+'</td><td class="r">'+nf(p[2],2)+'</td><td class="r">'+pc(t?p[2]/t:0)+'</td><td class="r">'+ma(p[3])+'</td><td class="r">'+(p[3]?pc(p[4]/p[3]):'')+'</td><td class="r">'+(p[2]?nf(p[4]/(p[2]*1000),2):'')+'</td><td class="r">'+p[5]+'</td></tr>'}).join('');
  const G=gaps(i);$('ds-gs').textContent=G.n+' distribuidores '+dna(i)+'. Aparecem os SKUs comprados por pelo menos 40% deles'+(G.L.length?'; '+G.L.length+' SKUs.':': nenhum, o mix dele já cobre esses SKUs.');
  $('ds-gap').closest('.tb').hidden=!G.L.length;$('ds-gap').innerHTML=G.L.map(g=>{const k=K[g.s];return '<tr><td>'+esc(k[0])+'</td><td title="'+esc(k[1])+'">'+esc(k[1])+'</td><td>'+esc(k[3])+'</td><td class="r">'+nf(g.c)+' ('+pc(g.c/G.n,0)+')</td><td class="r">'+nf(g.med,2)+'</td></tr>'}).join('')}
+function allD(){const L=sel(),A={};L.forEach(i=>by[i].forEach(p=>{const a=A[p[1]]||(A[p[1]]={s:p[1],t:0,rs:0,mc:0,n:0});a.t+=p[2];a.rs+=p[3];a.mc+=p[4];a.n++}));
+ const P=Object.values(A).sort((a,b)=>b.t-a.t),t=P.reduce((a,p)=>a+p.t,0),rs=P.reduce((a,p)=>a+p.rs,0),mc=P.reduce((a,p)=>a+p.mc,0);
+ const cats=new Set(P.map(p=>K[p.s][3])),food=P.filter(p=>K[p.s][2]=='Food').reduce((a,p)=>a+p.t,0),top5=P.slice(0,5).reduce((a,p)=>a+p.t,0);
+ const fl=(gd().length?gd().map(v=>v=='td'?'Híbrido':v).join(', '):'Todos os DNA')+(gr().length?', '+gr().join(', '):'');
+ $('ds-k').innerHTML=kpi(nf(P.length),'SKUs comprados, '+pc(P.length/NS,0)+' dos '+NS+' vendidos a indiretos')+kpi(nf(cats.size),'categorias')+kpi(nf(t,1)+' t',nf(L.length)+' distribuidores, '+esc(fl))+kpi(pc(t?top5/t:0,0),'do volume nos 5 maiores SKUs')+kpi(pc(rs?mc/rs:0),'margem, R$ '+nf(t?mc/(t*1000):0,2)+'/kg')+kpi(pc(t?food/t:0,0),'do volume em SKUs Food');
+ $('ds-lc').textContent='Distribuidores que compram';
+ $('ds-tb').innerHTML=P.map(p=>{const k=K[p.s];return '<tr><td>'+esc(k[0])+'</td><td title="'+esc(k[1])+'">'+esc(k[1])+'</td><td>'+k[2]+'</td><td>'+esc(k[3])+'</td><td class="r">'+nf(p.t,2)+'</td><td class="r">'+pc(t?p.t/t:0)+'</td><td class="r">'+ma(p.rs)+'</td><td class="r">'+(p.rs?pc(p.mc/p.rs):'')+'</td><td class="r">'+(p.t?nf(p.mc/(p.t*1000),2):'')+'</td><td class="r">'+nf(p.n)+' ('+pc(p.n/L.length,0)+')</td></tr>'}).join('');
+ $('ds-gh').hidden=true;$('ds-gs').hidden=true;$('ds-gap').closest('.tb').hidden=true}
 function gaps(i){const peers=C.map((c,j)=>j).filter(j=>by[j].length&&dna(j)==dna(i)),has=new Set(by[i].map(p=>p[1])),cnt={},vol={};
  peers.forEach(j=>by[j].forEach(p=>{cnt[p[1]]=(cnt[p[1]]||0)+1;(vol[p[1]]=vol[p[1]]||[]).push(p[2])}));
  const med=a=>{a=a.slice().sort((x,y)=>x-y);const m=a.length>>1;return a.length%2?a[m]:(a[m-1]+a[m])/2};

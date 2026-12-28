@@ -290,6 +290,11 @@ body{display:grid;grid-template-columns:232px minmax(0,1fr);min-height:100vh}
 <p class="sub" id="d-xmsg" role="status" style="min-height:1.2em;margin:0"></p>
 <p class="sub"><span id="d-sum"></span></p>
 <div class="tb"><table class="stack"><thead><tr><th>Cliente</th><th>DNA</th><th>Subcanal</th><th>Regional</th><th>Município</th><th>Gerência atual</th><th class="r">Volume (t)</th><th class="r">Faturamento</th><th class="r">MC</th><th class="r">% MC</th><th class="r">MC R$/kg</th><th class="r">% Food (R$)</th><th class="r">% Food (kg)</th></tr></thead><tbody id="d-tb"></tbody></table></div></div>
+<div class="card" style="margin-top:18px" id="ck-card"><h3>Clientes indiretos por SKU</h3>
+<div class="ctl"><span id="ck-fl">DNA</span><details class="ms" id="ck-f"></details><span id="ck-rl">Regional</span><details class="ms" id="ck-r"></details><input id="ck-q" type="search" placeholder="Buscar cliente, SKU ou município" aria-label="Buscar cliente, SKU ou município"><button type="button" class="dx" id="ck-xls" hidden>Exportar em Excel</button></div>
+<p class="sub" id="ck-xmsg" role="status" style="min-height:1.2em;margin:0"></p>
+<p class="sub"><span id="ck-sum"></span></p>
+<div class="tb"><table class="stack"><thead><tr><th>Cliente</th><th>DNA</th><th>Subcanal</th><th>Regional</th><th>Município</th><th>Gerência atual</th><th>Código</th><th>SKU</th><th>Segmento</th><th>Categoria</th><th class="r">Volume (t)</th><th class="r">% do volume do cliente</th><th class="r">Faturamento</th><th class="r">MC</th><th class="r">% MC</th><th class="r">MC R$/kg</th><th class="r">Meses com compra</th></tr></thead><tbody id="ck-tb"></tbody></table></div></div>
 
 <style>#sc-card .kpi span{color:var(--mut)}#sc-card .kpis{margin-top:10px}#sc-card .cl{display:grid;grid-template-columns:repeat(auto-fill,minmax(250px,1fr));gap:6px 14px;margin:8px 0 4px}#sc-card .cl label{display:flex;gap:8px;align-items:flex-start;font-size:14px;cursor:pointer;padding:4px 0}#sc-card .cl input{width:18px;height:18px;margin-top:2px;accent-color:#c1121f}#sc-card .cl small{display:block;color:var(--mut);font-size:12.5px}#sc-card .lk{background:none;border:0;color:#003049;text-decoration:underline;font:600 14px Inter,sans-serif;cursor:pointer;padding:6px 4px;min-height:36px}#sc-card td.up{color:#1a7f37;font-weight:600}#sc-card td.dn{color:#c1121f;font-weight:600}#sc-card tr.fs td{background:#fdf0d5}</style>
 <div class="card" style="margin-top:18px" id="sc-card"><h3>Cenário: clientes Híbridos vão para Food Service</h3>
@@ -766,6 +771,49 @@ bx.addEventListener('click',async()=>{const L=sel();if(!L.length){msg.textConten
   X.utils.book_append_sheet(wb,X.utils.aoa_to_sheet([['Filtro','Valor'],['DNA',gd().length?gd().map(v=>DL[v]).join('; '):'Todos'],['Regional',gr().length?gr().join('; '):'Todas'],['Distribuidores',L.length],['Período','Janeiro a novembro de 2026'],['Média mês','Volume do período dividido por 11 meses (janeiro a novembro), inclusive meses sem compra'],['Fonte','Notas fiscais (sell in), canal indireto das seis gerências de varejo'],['Margem','MC estimada com o R$/kg de outubro de 2026 por carteira e produto']]),'Filtros');
   const sfx=[gd().map(v=>v=='td'?'Hibrido':v.replace('DNA ','DNA_')).join('_'),gr().join('_').replace(/[^A-Za-z0-9_]+/g,'_')].filter(Boolean).join('_'),name='Distribuidor_x_SKU'+(sfx?'_'+sfx:'')+'.xlsx';
   const out=X.write(wb,{bookType:'xlsx',type:'array'});
+  try{const d=await window.claude.use('downloads');await d.save({filename:name,data:new Uint8Array(out)});msg.textContent='Arquivo pronto: '+name}catch(er){msg.textContent=ERR[er&&er.code]||('Não foi possível salvar o arquivo'+(er&&er.message?': '+er.message:'.'))}
+ }catch(e){msg.textContent='Não foi possível gerar o Excel: '+e.message}bx.disabled=false});
+}
+</script>
+<script>{
+const S=window.__DSKU,X=window.__DNA,$=id=>document.getElementById(id);
+const nf=(x,d=0)=>x.toLocaleString('pt-BR',{minimumFractionDigits:d,maximumFractionDigits:d});
+const pc=(x,d=1)=>nf(x*100,d)+'%',mi=x=>'R$ '+nf(x/1e6,1)+' mi',ma=x=>Math.abs(x)<1e6?'R$ '+nf(x/1e3,0)+' mil':'R$ '+nf(x/1e6,1)+' mi';
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'})[c]);
+const C=X.cli,K=S.sku,cls=window.__cls,MUN=(window.__MUN||{}).cli||{},mu=c=>MUN[c[0]]||['',0,''];
+const by=C.map(()=>[]);S.p.forEach(p=>by[p[0]].push(p));by.forEach(a=>a.sort((x,y)=>y[2]-x[2]));
+const FL={'DNA Food':'DNA Food','DNA Varejo':'DNA Varejo',td:'Híbrido (65% a 79,9%)'};
+const hit=(c,v)=>v=='td'?cls(c)=='Híbrido':c[11]==v;
+$('ck-fl').id='ck-f-l';$('ck-rl').id='ck-r-l';
+const gf=window.__ms($('ck-f'),Object.entries(FL),'Todos',v=>v=='td'?'Híbrido':v,()=>ld());
+const gr=window.__ms($('ck-r'),[...new Set(C.flatMap(c=>String(c[2]).split(', ')))].filter(Boolean).sort().map(r=>[r,r]),'Todas',v=>v,()=>ld());
+const q=$('ck-q');let cur={R:[],L:[]};
+const TD='<b class="td">Híbrido</b>',dn=c=>cls(c)=='Híbrido'?TD:'<b style="color:'+(c[11]=='DNA Food'?'#c1121f':'inherit')+'">'+c[11]+'</b>';
+function ld(){const f=gf(),rs=gr(),s=q.value.trim().toUpperCase();
+ const L=C.map((c,i)=>i).filter(i=>by[i].length&&(!f.length||f.some(v=>hit(C[i],v)))&&(!rs.length||String(C[i][2]).split(', ').some(x=>rs.includes(x)))).sort((a,b)=>C[b][5]-C[a][5]);
+ const R=[];L.forEach(i=>{const c=C[i],cm=(c[0]+' '+mu(c)[2]).toUpperCase(),tt=by[i].reduce((a,p)=>a+p[2],0);by[i].forEach(p=>{const k=K[p[1]];if(!s||cm.includes(s)||(k[0]+' '+k[1]).toUpperCase().includes(s))R.push([i,p,tt])})});
+ const nc=new Set(R.map(r=>r[0])).size,t=R.reduce((a,r)=>a+r[1][2],0);cur={R,f,rs,s:q.value.trim()};
+ $('ck-sum').textContent=nf(nc)+' clientes, '+nf(R.length)+' linhas cliente x SKU, '+nf(t)+' t.'+(R.length>500?' Mostrando as 500 primeiras linhas; o Excel traz todas.':'');
+ $('ck-tb').innerHTML=R.slice(0,500).map(([i,p,tt])=>{const c=C[i],k=K[p[1]];return '<tr><td title="'+esc(c[0])+'">'+esc(c[0])+'</td><td>'+dn(c)+'</td><td>'+esc(c[1])+'</td><td title="'+esc(c[2])+'">'+esc(c[2])+'</td><td title="'+esc(mu(c)[2])+'" style="white-space:nowrap">'+esc(mu(c)[0])+(mu(c)[1]>1?' <small style="color:var(--mut)">+'+(mu(c)[1]-1)+'</small>':'')+'</td><td>'+esc(c[3])+'</td><td>'+esc(k[0])+'</td><td title="'+esc(k[1])+'" style="white-space:nowrap">'+esc(k[1])+'</td><td>'+k[2]+'</td><td>'+esc(k[3])+'</td><td class="r">'+nf(p[2],2)+'</td><td class="r">'+pc(tt?p[2]/tt:0)+'</td><td class="r">'+ma(p[3])+'</td><td class="r">'+ma(p[4])+'</td><td class="r">'+(p[3]?pc(p[4]/p[3]):'')+'</td><td class="r">'+(p[2]?nf(p[4]/(p[2]*1000),2):'')+'</td><td class="r">'+p[5]+'</td></tr>'}).join('')}
+q.addEventListener('input',ld);ld();
+const bx=$('ck-xls'),msg=$('ck-xmsg'),XU='https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js';
+(async()=>{try{const d=window.claude&&window.claude.use?await window.claude.use('downloads'):null;if(d)bx.hidden=false}catch(e){}})();
+const load=u=>new Promise((ok,no)=>{if(window.XLSX)return ok();const s=document.createElement('script');s.src=u;s.onload=ok;s.onerror=()=>no(new Error('não foi possível carregar a biblioteca de exportação'));document.head.appendChild(s)});
+const ERR={declined:'Download cancelado.',rate_limited:'Já há um download aguardando confirmação. Tente de novo em instantes.',host_unavailable:'Este aplicativo não salva arquivos. Abra a página no navegador ou no computador.'};
+bx.addEventListener('click',async()=>{const R=cur.R;if(!R.length){msg.textContent='Nenhuma linha com estes filtros.';return}bx.disabled=true;msg.textContent='Gerando Excel com '+nf(R.length)+' linhas...';
+ try{await load(XU);const XL=window.XLSX,wb=XL.utils.book_new();
+  const H=['Cliente','DNA','Classificação','Subcanal','Regional','Município principal','Municípios (% do volume)','Gerência atual','UFs','Código SKU','SKU','Segmento','Categoria','Linha','Volume (kg)','Volume médio mês (kg)','% do volume do cliente','Faturamento (R$)','MC estimada (R$)','% MC','MC R$/kg','Meses com compra'];
+  const FM=[,,,,,,,,,,,,,,'#,##0','#,##0','0.0%','#,##0','#,##0','0.0%','0.00','0'];
+  const rows=[H].concat(R.map(([i,p,tt])=>{const c=C[i],k=K[p[1]];return [c[0],c[11],cls(c),c[1],c[2],mu(c)[0],mu(c)[2],c[3],c[4],k[0],k[1],k[2],k[3],k[4],Math.round(p[2]*1000),Math.round(p[2]*1000/11),tt?p[2]/tt:0,p[3],p[4],p[3]?p[4]/p[3]:0,p[2]?p[4]/(p[2]*1000):0,p[5]]}));
+  const tot=R.reduce((a,r)=>(a.t+=r[1][2],a.rs+=r[1][3],a.mc+=r[1][4],a),{t:0,rs:0,mc:0});
+  rows.push(['Total','','','','','','','','','','','','','',Math.round(tot.t*1000),Math.round(tot.t*1000/11),'',tot.rs,tot.mc,tot.rs?tot.mc/tot.rs:0,tot.t?tot.mc/(tot.t*1000):0,'']);
+  const ws=XL.utils.aoa_to_sheet(rows);for(let r=1;r<rows.length;r++)H.forEach((h,c)=>{const f=FM[c],cl=ws[XL.utils.encode_cell({r,c})];if(f&&cl&&cl.t=='n')cl.z=f});
+  ws['!cols']=H.map((h,c)=>({wch:Math.min(46,Math.max(String(h).length+2,...rows.slice(1,300).map(r=>typeof r[c]=='number'?12:String(r[c]??'').length+1)))}));
+  ws['!autofilter']={ref:XL.utils.encode_range({s:{r:0,c:0},e:{r:rows.length-2,c:H.length-1}})};ws['!freeze']={xSplit:1,ySplit:1};
+  XL.utils.book_append_sheet(wb,ws,'Clientes x SKU');
+  XL.utils.book_append_sheet(wb,XL.utils.aoa_to_sheet([['Filtro','Valor'],['DNA',cur.f.length?cur.f.map(v=>FL[v]).join('; '):'Todos'],['Regional',cur.rs.length?cur.rs.join('; '):'Todas'],['Busca',cur.s||'Nenhuma'],['Linhas',R.length],['Período','Janeiro a novembro de 2026'],['Fonte','Notas fiscais (sell in), canal indireto das seis gerências de varejo'],['Média mês','Volume do período dividido por 11 meses'],['Margem','MC estimada com o R$/kg de outubro de 2026 por carteira e produto'],['Híbrido','DNA Varejo com 65% a 79,9% do faturamento em produtos Food']]),'Filtros');
+  const out=XL.write(wb,{bookType:'xlsx',type:'array'}),sfx=[cur.f.map(v=>v=='td'?'Hibrido':v.replace('DNA ','DNA_')).join('_'),cur.rs.join('_')].filter(Boolean).join('_').normalize('NFD').replace(/[\u0300-\u036f]/g,'').replace(/[^A-Za-z0-9_]+/g,'_');
+  const name='Clientes_x_SKU'+(sfx?'_'+sfx:'')+'.xlsx';
   try{const d=await window.claude.use('downloads');await d.save({filename:name,data:new Uint8Array(out)});msg.textContent='Arquivo pronto: '+name}catch(er){msg.textContent=ERR[er&&er.code]||('Não foi possível salvar o arquivo'+(er&&er.message?': '+er.message:'.'))}
  }catch(e){msg.textContent='Não foi possível gerar o Excel: '+e.message}bx.disabled=false});
 }
